@@ -20,11 +20,12 @@
                 </select>
                 <input type="hidden" name="tahun" value="{{ $tahun }}">
                 <input type="hidden" name="status" value="{{ $statusFilter }}">
+                <input type="hidden" name="tanggal_operasional" value="{{ $tanggalOperasional }}">
                 <svg class="period-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </form>
         </section>
 
-        <section class="dashboard-metrics" aria-label="Ringkasan bulan {{ $namaBulan[$bulan] }}">
+        <section class="dashboard-metrics" aria-label="Ringkasan operasional">
             <article class="metric-card">
                 <span class="metric-icon metric-blue" aria-hidden="true">
                     <svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="5"/><path d="M6 27v-2a10 10 0 0 1 20 0v2zM5 12a4 4 0 1 0 0 8m22-8a4 4 0 1 1 0 8"/></svg>
@@ -52,6 +53,23 @@
                 </span>
                 <div class="metric-copy"><span>Pesanan Berjalan</span><strong>{{ number_format($totalPesanan, 0, ',', '.') }}</strong><small>Belum selesai atau diambil</small></div>
             </article>
+
+            <article class="metric-card">
+                <span class="metric-icon metric-teal" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3M11 23l3 3 7-7"/></svg>
+                </span>
+                <div class="metric-copy">
+                    <span>Selesai sesuai estimasi hari ini</span>
+                    <strong>{{ $persentaseSesuaiTarget !== null ? number_format($persentaseSesuaiTarget, 1, ',', '.').'%' : '—' }}</strong>
+                    <small>
+                        @if ($jumlahPesananTerukur > 0)
+                            {{ number_format($jumlahPesananSesuaiTarget, 0, ',', '.') }}/{{ number_format($jumlahPesananTerukur, 0, ',', '.') }} pesanan selesai hari ini sesuai target
+                        @else
+                            Belum ada pesanan selesai terukur hari ini
+                        @endif
+                    </small>
+                </div>
+            </article>
         </section>
 
         <section class="dashboard-analytics" aria-label="Grafik operasional">
@@ -68,6 +86,7 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         <input type="hidden" name="tahun" value="{{ $tahun }}">
                         <input type="hidden" name="status" value="{{ $statusFilter }}">
+                        <input type="hidden" name="tanggal_operasional" value="{{ $tanggalOperasional }}">
                     </form>
                 </div>
                 <div class="revenue-chart-wrap"><canvas id="pendapatanChart" aria-label="Grafik pendapatan harian"></canvas></div>
@@ -93,6 +112,7 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         <input type="hidden" name="bulan" value="{{ $bulan }}">
                         <input type="hidden" name="tahun" value="{{ $tahun }}">
+                        <input type="hidden" name="tanggal_operasional" value="{{ $tanggalOperasional }}">
                     </form>
                 </div>
                 <div class="status-chart-layout">
@@ -118,47 +138,55 @@
             </article>
         </section>
 
-        <section class="dashboard-details" aria-label="Pesanan dan layanan">
-            <article class="dashboard-panel orders-panel">
+        <section class="dashboard-daily-operations" aria-label="Transaksi dan grafik status berdasarkan tanggal masuk">
+            <form class="dashboard-period daily-date-filter" method="GET" action="{{ route('dashboard') }}">
+                <label class="sr-only" for="dashboard-operational-date">Pilih tanggal transaksi dan diagram</label>
+                <input id="dashboard-operational-date" type="date" name="tanggal_operasional" value="{{ $tanggalOperasional }}" onchange="this.form.submit()">
+                <input type="hidden" name="bulan" value="{{ $bulan }}">
+                <input type="hidden" name="tahun" value="{{ $tahun }}">
+                <input type="hidden" name="status" value="{{ $statusFilter }}">
+            </form>
+            <article class="dashboard-panel daily-transactions-panel">
                 <div class="panel-heading">
-                    <div><h2>Pesanan Terbaru</h2><p>Transaksi terbaru pada {{ $namaBulan[$bulan] }}</p></div>
-                    <a class="panel-action" href="{{ route('dashboard') }}">Lihat Semua</a>
+                    <div><h2>Transaksi Harian</h2></div>
                 </div>
                 <div class="table-scroll">
-                    <table class="dashboard-table orders-table">
-                        <thead><tr><th>No. Nota</th><th>Pelanggan</th><th>Tanggal Masuk</th><th>Layanan</th><th>Status</th><th>Total</th></tr></thead>
+                    <table class="dashboard-table orders-table daily-transactions-table">
+                        <thead><tr><th>No. Nota</th><th>Pelanggan</th><th>Layanan</th><th>Status</th><th>Estimasi</th></tr></thead>
                         <tbody>
                             @forelse ($transaksiTerbaru as $transaksi)
                                 <tr>
                                     <td class="receipt-cell">{{ $transaksi->no_nota }}</td>
                                     <td>{{ $transaksi->nama_pelanggan ?? 'Pelanggan tidak ditemukan' }}</td>
-                                    <td>{{ \App\Support\LaundryDateFormatter::format($transaksi->tanggal_masuk) }}</td>
                                     <td class="service-cell" title="{{ $transaksi->nama_layanan }}">{{ $transaksi->nama_layanan }}</td>
                                     <td><span class="order-status" style="--status-color: {{ $transaksi->status_warna }}">{{ $transaksi->status_label }}</span></td>
-                                    <td class="total-cell">Rp {{ number_format($transaksi->total_harga, 0, ',', '.') }}</td>
+                                    <td class="daily-estimate-time">{{ $transaksi->estimasi_selesai ? \Carbon\Carbon::parse($transaksi->estimasi_selesai)->format('H:i') : '—' }}</td>
                                 </tr>
                             @empty
-                                <tr><td class="empty-table-row" colspan="6">Belum ada transaksi pada periode ini.</td></tr>
+                                <tr><td class="empty-table-row" colspan="5">Tidak ada transaksi pada tanggal ini.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
             </article>
+            <article class="dashboard-panel daily-operations-panel">
+                <div class="panel-heading">
+                    <div><h2>Perbandingan Status Cucian</h2></div>
+                    <span class="daily-operations-date">{{ \App\Support\LaundryDateFormatter::format($tanggalOperasional) }}</span>
+                </div>
+                <div class="daily-status-chart-wrap">
+                    <canvas id="dailyStatusChart" aria-label="Grafik jumlah cucian pada tahap antrean, proses, dan selesai"></canvas>
+                </div>
+                @if ($totalTahapOperasional === 0)
+                    <p class="daily-empty-state">Belum ada transaksi untuk ditampilkan.</p>
+                @endif
+            </article>
+        </section>
 
+        <section class="dashboard-details" aria-label="Transaksi per layanan">
             <article class="dashboard-panel services-panel">
                 <div class="panel-heading">
                     <div><h2>Transaksi Per Layanan</h2><p>Paket laundry yang paling banyak dipilih</p></div>
-                    <form class="chart-period chart-period-select" method="GET" action="{{ route('dashboard') }}">
-                        <label class="sr-only" for="dashboard-service-month">Pilih bulan transaksi per layanan</label>
-                        <select id="dashboard-service-month" name="bulan" onchange="this.form.submit()">
-                            @foreach ($namaBulan as $nomor => $nama)
-                                <option value="{{ $nomor }}" @selected((int) $bulan === (int) $nomor)>{{ $nama }}</option>
-                            @endforeach
-                        </select>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                        <input type="hidden" name="tahun" value="{{ $tahun }}">
-                        <input type="hidden" name="status" value="{{ $statusFilter }}">
-                    </form>
                 </div>
                 <div class="table-scroll">
                     <table class="dashboard-table service-table">
@@ -194,6 +222,9 @@
             const statusLabels = @json($dataStatus->pluck('label')->values());
             const statusValues = @json($dataStatus->pluck('jumlah')->values());
             const statusColors = @json($dataStatus->pluck('warna')->values());
+            const dailyStatusLabels = @json($dataTahapOperasional->pluck('label')->values());
+            const dailyStatusValues = @json($dataTahapOperasional->pluck('jumlah')->values());
+            const dailyStatusColors = @json($dataTahapOperasional->pluck('warna')->values());
 
             const revenueCanvas = document.getElementById('pendapatanChart');
             if (revenueCanvas && window.Chart) {
@@ -245,6 +276,39 @@
                         responsive: true,
                         cutout: '68%',
                         plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => `${context.label}: ${context.raw}` } } },
+                    },
+                });
+            }
+
+            const dailyStatusCanvas = document.getElementById('dailyStatusChart');
+            if (dailyStatusCanvas && window.Chart) {
+                new Chart(dailyStatusCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: dailyStatusLabels,
+                        datasets: [{
+                            label: 'Jumlah transaksi',
+                            data: dailyStatusValues,
+                            backgroundColor: dailyStatusColors,
+                            borderRadius: 6,
+                            maxBarThickness: 72,
+                        }],
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: context => `${context.raw} transaksi` } },
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0, stepSize: 1 },
+                                grid: { color: '#e9edf4' },
+                            },
+                            x: { grid: { display: false } },
+                        },
                     },
                 });
             }

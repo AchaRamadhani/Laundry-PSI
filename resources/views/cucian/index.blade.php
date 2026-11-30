@@ -157,7 +157,7 @@
                                                 <button class="row-action delete" type="submit" aria-label="Hapus {{ $item->no_nota }}" title="Hapus data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/></svg></button>
                                             </form>
                                             @if ($notaWhatsapp)
-                                                <a href="{{ $notaWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer" class="row-action whatsapp" aria-label="Kirim ringkasan transaksi {{ $item->no_nota }} kepada {{ $item->pelanggan?->nama_pelanggan }}" title="Kirim ringkasan transaksi via WhatsApp"><x-icons.whatsapp /></a>
+                                                <a href="{{ $notaWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer" class="row-action whatsapp" data-whatsapp-choice aria-label="Pilih cara mengirim ringkasan transaksi {{ $item->no_nota }} kepada {{ $item->pelanggan?->nama_pelanggan }}" title="Kirim ringkasan transaksi via WhatsApp"><x-icons.whatsapp /></a>
                                             @endif
                                         </div>
                                     </td>

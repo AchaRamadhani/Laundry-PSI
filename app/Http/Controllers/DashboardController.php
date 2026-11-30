@@ -40,6 +40,10 @@ class DashboardController extends Controller
 
         $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth();
         $akhirBulan = $awalBulan->copy()->endOfMonth();
+        $hariIni = Carbon::today();
+        $tanggalOperasional = $request->validate([
+            'tanggal_operasional' => ['nullable', 'date_format:Y-m-d'],
+        ])['tanggal_operasional'] ?? $hariIni->toDateString();
 
         // Data transaksi pada periode terpilih
         $transaksiBulan = DB::table('transaksi')
@@ -63,6 +67,34 @@ class DashboardController extends Controller
         $totalPesanan = (clone $transaksiBulan)
             ->whereNotIn(DB::raw('LOWER(status_cucian)'), $statusSelesai)
             ->count();
+
+        // Ukur ketepatan waktu pesanan yang mencapai status Selesai hari ini.
+        $waktuSelesai = DB::table('status_laundry')
+            ->select('no_nota', DB::raw('MAX(waktu_status) as waktu_selesai'))
+            ->whereRaw('LOWER(TRIM(status)) = ?', ['selesai'])
+            ->groupBy('no_nota');
+
+        $pesananSelesaiHariIni = DB::table('transaksi')
+            ->joinSub($waktuSelesai, 'status_selesai', function ($join) {
+                $join->on('transaksi.no_nota', '=', 'status_selesai.no_nota');
+            })
+            ->whereBetween('status_selesai.waktu_selesai', [
+                $hariIni->copy()->startOfDay()->toDateTimeString(),
+                $hariIni->copy()->endOfDay()->toDateTimeString(),
+            ]);
+
+        $jumlahPesananSelesaiHariIni = (clone $pesananSelesaiHariIni)->count();
+        $pesananSelesaiTerukurHariIni = (clone $pesananSelesaiHariIni)
+            ->whereNotNull('transaksi.estimasi_selesai');
+        $jumlahPesananTerukur = (clone $pesananSelesaiTerukurHariIni)->count();
+        $jumlahPesananSesuaiTarget = (clone $pesananSelesaiTerukurHariIni)
+            ->whereRaw('DATE(status_selesai.waktu_selesai) <= DATE(transaksi.estimasi_selesai)')
+            ->count();
+        $jumlahPesananTerlambat = max(0, $jumlahPesananTerukur - $jumlahPesananSesuaiTarget);
+        $jumlahPesananTanpaEstimasi = max(0, $jumlahPesananSelesaiHariIni - $jumlahPesananTerukur);
+        $persentaseSesuaiTarget = $jumlahPesananTerukur > 0
+            ? round(($jumlahPesananSesuaiTarget / $jumlahPesananTerukur) * 100, 1)
+            : null;
 
         // Ringkasan status cucian
         $warnaStatus = [
@@ -123,6 +155,44 @@ class DashboardController extends Controller
 
         $totalStatus = $dataStatus->sum('jumlah');
 
+        // Transaksi dan grafik status mengikuti tanggal masuk yang dipilih.
+        $transaksiTahap = DB::table('transaksi')
+            ->whereDate('tanggal_masuk', $tanggalOperasional);
+
+        $kelompokStatusHariIni = [
+            [
+                'key' => 'antrean',
+                'label' => 'Antrean',
+                'warna' => '#62b5f7',
+                'status' => ['antrean', 'antrian'],
+            ],
+            [
+                'key' => 'proses',
+                'label' => 'Proses',
+                'warna' => '#ff9f1c',
+                'status' => ['proses', 'diproses', 'dicuci', 'dikeringkan', 'pengeringan', 'disetrika'],
+            ],
+            [
+                'key' => 'selesai',
+                'label' => 'Selesai',
+                'warna' => '#55b85f',
+                'status' => ['selesai', 'diambil'],
+            ],
+        ];
+
+        $dataTahapOperasional = collect($kelompokStatusHariIni)->map(function (array $kelompok) use ($transaksiTahap) {
+            return (object) [
+                'key' => $kelompok['key'],
+                'label' => $kelompok['label'],
+                'warna' => $kelompok['warna'],
+                'jumlah' => (clone $transaksiTahap)
+                    ->whereIn(DB::raw('LOWER(TRIM(status_cucian))'), $kelompok['status'])
+                    ->count(),
+            ];
+        });
+
+        $totalTahapOperasional = $dataTahapOperasional->sum('jumlah');
+
         // Grafik pendapatan harian, termasuk tanggal dengan pendapatan nol
         $driver = DB::connection()->getDriverName();
 
@@ -151,8 +221,8 @@ class DashboardController extends Controller
             ]);
         }
 
-        // Transaksi terbaru
-        $transaksiTerbaru = (clone $transaksiBulan)
+        // Transaksi pada tanggal terpilih
+        $transaksiTerbaru = (clone $transaksiTahap)
             ->leftJoin(
                 'pelanggan',
                 'transaksi.pelanggan_id',
@@ -162,13 +232,13 @@ class DashboardController extends Controller
             ->select(
                 'transaksi.no_nota',
                 'transaksi.tanggal_masuk',
+                'transaksi.estimasi_selesai',
                 'transaksi.total_harga',
                 'transaksi.status_cucian',
                 'pelanggan.nama_pelanggan'
             )
             ->orderByDesc('transaksi.tanggal_masuk')
             ->orderByDesc('transaksi.created_at')
-            ->limit(7)
             ->get();
 
         $layananPerNota = DB::table('detail_transaksi')
@@ -226,8 +296,18 @@ class DashboardController extends Controller
             'totalPendapatan',
             'rataRataHarian',
             'totalPesanan',
+            'jumlahPesananTerukur',
+            'jumlahPesananSesuaiTarget',
+            'jumlahPesananSelesaiHariIni',
+            'jumlahPesananTerlambat',
+            'jumlahPesananTanpaEstimasi',
+            'persentaseSesuaiTarget',
             'dataStatus',
             'totalStatus',
+            'dataTahapOperasional',
+            'totalTahapOperasional',
+            'hariIni',
+            'tanggalOperasional',
             'statusFilter',
             'pendapatanHarian',
             'transaksiTerbaru',

@@ -100,6 +100,22 @@
         </section>
     </div>
 
+    <div class="whatsapp-choice-backdrop" id="whatsappChoiceModal" hidden>
+        <section class="whatsapp-choice-dialog" role="dialog" aria-modal="true" aria-labelledby="whatsappChoiceTitle" aria-describedby="whatsappChoiceDescription" tabindex="-1">
+            <button class="whatsapp-choice-close" type="button" data-whatsapp-close aria-label="Tutup">&times;</button>
+            <span class="whatsapp-choice-icon"><x-icons.whatsapp /></span>
+            <h2 id="whatsappChoiceTitle">Pesan WhatsApp siap digunakan</h2>
+            <p id="whatsappChoiceDescription">Pilih untuk membuka WhatsApp atau menyalin teks pesan.</p>
+            <label class="whatsapp-choice-label" for="whatsappChoiceMessage">Teks pesan</label>
+            <textarea id="whatsappChoiceMessage" rows="5" readonly></textarea>
+            <div class="whatsapp-choice-actions">
+                <button class="whatsapp-choice-open" type="button" data-whatsapp-open>Buka WhatsApp</button>
+                <button class="whatsapp-choice-copy" type="button" data-whatsapp-copy>Salin teks pesan</button>
+            </div>
+            <p class="whatsapp-choice-status" id="whatsappChoiceStatus" role="status" aria-live="polite"></p>
+        </section>
+    </div>
+
     @persist('toast')
         <flux:toast.group>
             <flux:toast />
@@ -110,6 +126,7 @@
 
     <script src="{{ asset('js/admin-dropdowns.js') }}?v={{ filemtime(public_path('js/admin-dropdowns.js')) }}"></script>
     <script src="{{ asset('js/admin-form-validation.js') }}?v={{ filemtime(public_path('js/admin-form-validation.js')) }}"></script>
+    <script src="{{ asset('js/admin-whatsapp-choice.js') }}?v={{ filemtime(public_path('js/admin-whatsapp-choice.js')) }}"></script>
 
     <script>
         let logoutTriggerButton = null;

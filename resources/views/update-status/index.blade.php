@@ -123,7 +123,7 @@
                         </div>
                         @if ($completionWhatsapp)
                             <div class="status-completion-actions">
-                                <a class="status-completion-whatsapp" href="{{ $completionWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer"><x-icons.whatsapp />Buka WhatsApp</a>
+                                <a class="status-completion-whatsapp" href="{{ $completionWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer" data-whatsapp-choice><x-icons.whatsapp />Pilih tindakan WhatsApp</a>
                                 <form action="{{ route('update-status.whatsapp-sent', $terpilih->no_nota) }}" method="POST" onsubmit="return confirm('Tandai pesan WhatsApp sebagai sudah terkirim?')">
                                     @csrf
                                     <button class="status-completion-sent" type="submit">Tandai sudah dikirim</button>
