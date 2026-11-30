@@ -43,7 +43,7 @@
 
             <div class="cucian-table-scroll segment-table-scroll">
                 <table class="segment-customer-table">
-                    <thead><tr><th>Nama Pelanggan</th><th>No. Telp</th><th>Lama Menjadi Pelanggan</th><th>Jumlah Transaksi</th><th>Transaksi Terakhir</th><th>Segmen</th></tr></thead>
+                    <thead><tr><th>Nama Pelanggan</th><th>No. Telp</th><th>Lama Menjadi Pelanggan</th><th>Jumlah Transaksi</th><th>Transaksi Terakhir</th><th>Segmen</th><th>Aksi</th></tr></thead>
                     <tbody>
                         @forelse ($pelanggan as $item)
                             <tr>
@@ -53,9 +53,16 @@
                                 <td>{{ number_format($item->jumlah_transaksi, 0, ',', '.') }}</td>
                                 <td>{{ \App\Support\LaundryDateFormatter::format($item->transaksi_terakhir) }}</td>
                                 <td><span class="segment-pill {{ $item->segment_key }}">{{ $item->segment_label }}</span></td>
+                                <td class="segment-contact-cell">
+                                    @if ($item->whatsapp_url)
+                                        <a href="{{ $item->whatsapp_url }}" class="row-action whatsapp segment-whatsapp-action" data-whatsapp-choice target="_blank" rel="noopener noreferrer" aria-label="Kirim kode promo kepada {{ $item->nama_pelanggan }} lewat WhatsApp" title="Kirim kode promo lewat WhatsApp"><x-icons.whatsapp /></a>
+                                    @else
+                                        <span class="row-action whatsapp disabled segment-whatsapp-action" aria-disabled="true" title="Nomor telepon tidak valid"><x-icons.whatsapp /></span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="segment-table-empty">@if ($jumlahPelanggan === 0)Belum ada data pelanggan untuk disegmentasikan.@else Tidak ada pelanggan yang cocok dengan pencarian atau segmen ini.@endif</td></tr>
+                            <tr><td colspan="7" class="segment-table-empty">@if ($jumlahPelanggan === 0)Belum ada data pelanggan untuk disegmentasikan.@else Tidak ada pelanggan yang cocok dengan pencarian atau segmen ini.@endif</td></tr>
                         @endforelse
                     </tbody>
                 </table>

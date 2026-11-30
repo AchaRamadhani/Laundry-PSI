@@ -3929,3 +3929,67 @@ html { min-height: 100%; background: #e7e3e3; }
 .admin-main .settings-page .settings-preference-row:nth-of-type(2) .settings-preference-icon {
     background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23174bd5'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%2022s8-4%208-11V5l-8-3-8%203v6c0%207%208%2011%208%2011z'/%3E%3Cpath%20d='m9%2012%202%202%204-4'/%3E%3C/svg%3E");
 }
+
+/* Tombol WhatsApp untuk menghubungi pelanggan dan mengirim promo. */
+.admin-main .pelanggan-page .pelanggan-row-actions .row-action.whatsapp {
+    color: #168a4a;
+    border-color: #cce8d5;
+    background: #f7fcf8;
+}
+.admin-main .pelanggan-page .pelanggan-row-actions .row-action.whatsapp:hover {
+    color: #0d7139;
+    border-color: #9fd5b1;
+    background: #eaf8ef;
+}
+.admin-main .pelanggan-page .pelanggan-row-actions .row-action.whatsapp.disabled,
+.admin-main .segment-whatsapp-action.disabled {
+    color: #a8afb9;
+    cursor: not-allowed;
+}
+.segment-customer-table { min-width: 700px; }
+.segment-customer-table .segment-contact-cell { width: 64px; }
+.admin-main .segment-whatsapp-action {
+    display: inline-grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    color: #168a4a;
+    border: 1px solid #cce8d5;
+    border-radius: 6px;
+    background: #f7fcf8;
+    text-decoration: none;
+}
+.admin-main .segment-whatsapp-action:hover {
+    color: #0d7139;
+    border-color: #9fd5b1;
+    background: #eaf8ef;
+}
+.admin-main .segment-whatsapp-action .whatsapp-icon {
+    width: 17px;
+    height: 17px;
+}
+/* Ratakan ikon aksi Pelanggan dan sejajarkan dengan judul kolom. */
+.admin-main .pelanggan-page .pelanggan-table th:last-child,
+.admin-main .pelanggan-page .pelanggan-table td:last-child {
+    width: 150px;
+    min-width: 150px;
+    text-align: center;
+}
+.admin-main .pelanggan-page .pelanggan-row-actions {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+.admin-main .pelanggan-page .pelanggan-row-actions .row-action {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    flex: 0 0 28px;
+}
+.admin-main .pelanggan-page .pelanggan-row-actions .row-action svg {
+    width: 15px;
+    height: 15px;
+}

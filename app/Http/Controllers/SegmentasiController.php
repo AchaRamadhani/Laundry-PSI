@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
+use App\Support\WhatsAppLink;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
@@ -103,6 +104,14 @@ class SegmentasiController extends Controller
             }
 
             $item->setAttribute(
+                'whatsapp_url',
+                WhatsAppLink::forPhone(
+                    $item->no_telp,
+                    $this->pesanPromo($item->nama_pelanggan, (string) $item->getAttribute('segment_key'))
+                )
+            );
+
+            $item->setAttribute(
                 'lama_menjadi_pelanggan',
                 $this->lamaMenjadiPelanggan($item->created_at)
             );
@@ -128,6 +137,17 @@ class SegmentasiController extends Controller
             ->whereHas('transaksi', function (Builder $query) use ($batas30Hari, $akhirHariIni) {
                 $query->whereBetween('tanggal_masuk', [$batas30Hari, $akhirHariIni]);
             });
+    }
+
+    private function pesanPromo(string $nama, string $segmen): string
+    {
+        $sapaan = 'Halo, Kak '.$nama.'!';
+
+        return match ($segmen) {
+            'loyal' => $sapaan.' Terima kasih sudah menjadi pelanggan setia G’Laundry. Sebagai apresiasi, gunakan kode promo [KODE_PROMO] untuk transaksi berikutnya. Tunjukkan kode ini kepada admin saat bertransaksi. 😊',
+            'potensial' => $sapaan.' Kami ingin memberikan promo untuk kunjunganmu berikutnya ke G’Laundry. Gunakan kode promo [KODE_PROMO] saat bertransaksi. Kami tunggu kedatanganmu! 😊',
+            default => $sapaan.' Sudah lama kami tidak menyapa! Kami ingin mengundangmu kembali ke G’Laundry dengan kode promo [KODE_PROMO] untuk transaksi berikutnya. Tunjukkan kode ini kepada admin saat bertransaksi. 😊',
+        };
     }
 
     private function lamaMenjadiPelanggan(?CarbonInterface $tanggalDaftar): string

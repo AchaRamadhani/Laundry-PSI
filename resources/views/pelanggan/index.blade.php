@@ -90,6 +90,17 @@
                                             <a href="{{ route('pelanggan.show', $item) }}" class="row-action view" aria-label="Lihat {{ $item->nama_pelanggan }}" title="Lihat detail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
                                             <a href="{{ route('pelanggan.edit', $item) }}" class="row-action edit" aria-label="Ubah {{ $item->nama_pelanggan }}" title="Ubah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l11.6-11.6-4-4L4 16Z"/><path d="m13.8 6.2 4 4"/></svg></a>
                                             <form class="pelanggan-delete-form" action="{{ route('pelanggan.destroy', $item) }}" method="POST" data-customer-name="{{ $item->nama_pelanggan }}" data-customer-id="PLG-GL-{{ str_pad((string) $item->id, 3, '0', STR_PAD_LEFT) }}">@csrf @method('DELETE')<button class="row-action delete" type="submit" aria-label="Hapus {{ $item->nama_pelanggan }}" title="Hapus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/></svg></button></form>
+                                            @php
+                                                $whatsappUrl = \App\Support\WhatsAppLink::forPhone(
+                                                    $item->no_telp,
+                                                    'Halo, Kak '.$item->nama_pelanggan.'! Saya admin G’Laundry. Ada yang bisa kami bantu?'
+                                                );
+                                            @endphp
+                                            @if ($whatsappUrl)
+                                                <a href="{{ $whatsappUrl }}" class="row-action whatsapp" data-whatsapp-choice target="_blank" rel="noopener noreferrer" aria-label="Hubungi {{ $item->nama_pelanggan }} lewat WhatsApp" title="Hubungi lewat WhatsApp"><x-icons.whatsapp /></a>
+                                            @else
+                                                <span class="row-action whatsapp disabled" aria-disabled="true" title="Nomor telepon tidak valid"><x-icons.whatsapp /></span>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>

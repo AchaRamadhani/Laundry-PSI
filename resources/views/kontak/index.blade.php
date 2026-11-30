@@ -76,13 +76,13 @@
                     <section class="contact-whatsapp-card" aria-labelledby="contact-whatsapp-title">
                         <div class="contact-card-heading">
                             <h2 id="contact-whatsapp-title">Hubungi Via WhatsApp</h2>
-                            <p>Kirim pesan langsung ke admin melalui WhatsApp</p>
+                            <p>Format pesan tetap. Lengkapi nama, nomor nota, dan pertanyaan setelah WhatsApp terbuka.</p>
                         </div>
                         <div class="contact-whatsapp-content">
                             <span class="contact-large-whatsapp"><x-icons.whatsapp /></span>
                             <div class="contact-whatsapp-message-area">
-                                <label class="sr-only" for="contact-whatsapp-message">Pesan untuk admin</label>
-                                <textarea id="contact-whatsapp-message" rows="6">{{ $customerWhatsappMessage }}</textarea>
+                                <label class="sr-only" for="contact-whatsapp-message">Template pesan WhatsApp</label>
+                                <textarea id="contact-whatsapp-message" rows="6" readonly>{{ $customerWhatsappMessage }}</textarea>
                                 <button type="button" class="contact-whatsapp-send" data-whatsapp-url="{{ $whatsappUrl }}">
                                     <x-icons.whatsapp />
                                     Buka WhatsApp
