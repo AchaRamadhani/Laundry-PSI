@@ -151,7 +151,6 @@
         $selectedService = old('layanan', '');
         $selectedServiceOption = $layananOptions[$selectedService] ?? null;
         $selectedUnit = $selectedServiceOption['unit'] ?? 'kg';
-        $customerType = old('jenis_pelanggan') === 'lama' ? 'lama' : 'baru';
         $selectedPelanggan = $selectedPelanggan ?? null;
     @endphp
     <main class="cucian-figma-page">
@@ -177,51 +176,25 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
                     <h2 id="customerSelectionTitle">Informasi Pelanggan</h2>
                 </div>
-                <div class="customer-type-row">
-                    <span class="customer-type-label">Jenis Pelanggan <b>*</b></span>
-                    <div class="customer-type-options" role="radiogroup" aria-label="Jenis pelanggan">
-                        <label class="customer-type-option">
-                            <input type="radio" name="jenis_pelanggan" value="baru" @checked($customerType === 'baru')>
-                            <span>Pelanggan Baru</span>
-                        </label>
-                        <label class="customer-type-option">
-                            <input type="radio" name="jenis_pelanggan" value="lama" @checked($customerType === 'lama')>
-                            <span>Pelanggan Lama</span>
-                        </label>
-                    </div>
-                    <div class="customer-mode-message" id="customerModeMessage" role="status">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-                        <span>Pilih Pelanggan Baru untuk menambahkan pelanggan, atau Pelanggan Lama untuk mencari data yang sudah terdaftar.</span>
-                    </div>
-                </div>
-
-                <div class="existing-customer-panel" id="existingCustomerPanel" @if ($customerType !== 'lama') hidden @endif>
-                    <div class="existing-customer-search-area">
-                        <div class="cucian-figma-field">
-                            <label for="existingCustomerSearch">Cari Pelanggan Lama <b>*</b></label>
-                            <div class="existing-customer-search-control">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
-                                <input id="existingCustomerSearch" type="search" placeholder="Masukkan nama atau 4 digit terakhir nomor telepon" autocomplete="off" aria-describedby="existingCustomerSearchHelp">
-                                <button id="searchExistingCustomer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span>Cari</span></button>
-                            </div>
-                            <small id="existingCustomerSearchHelp">Contoh: ketik 0340 untuk mencari pelanggan dengan nomor telepon berakhiran 0340.</small>
-                        </div>
-                        <div class="existing-customer-results" id="existingCustomerResults" role="region" aria-label="Hasil pencarian pelanggan" aria-live="polite" hidden></div>
-                        <p class="existing-customer-feedback" id="existingCustomerFeedback" role="status" hidden></p>
-                    </div>
-                    <aside class="existing-customer-selected" id="existingCustomerSelected" @if (!$selectedPelanggan) hidden @endif>
-                        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg>Pelanggan Dipilih</h3>
-                        <dl>
-                            <div><dt>Nama Pelanggan</dt><dd id="selectedCustomerName">{{ $selectedPelanggan?->nama_pelanggan }}</dd></div>
-                            <div><dt>No. Telepon</dt><dd id="selectedCustomerPhone">{{ $selectedPelanggan?->no_telp }}</dd></div>
-                            <div><dt>Riwayat Transaksi</dt><dd><span id="selectedCustomerTransactions">{{ $selectedPelanggan?->transaksi_count ?? 0 }}</span> Transaksi</dd></div>
-                        </dl>
-                    </aside>
-                </div>
-                <input type="hidden" name="pelanggan_id" id="selectedCustomerId" value="{{ $customerType === 'lama' ? ($selectedPelanggan?->id ?? '') : '' }}">
+                <aside class="existing-customer-selected" id="existingCustomerSelected" @if (!$selectedPelanggan) hidden @endif>
+                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg>Riwayat Pelanggan Ditemukan</h3>
+                    <dl>
+                        <div><dt>Nama Pelanggan</dt><dd id="selectedCustomerName">{{ $selectedPelanggan?->nama_pelanggan }}</dd></div>
+                        <div><dt>No. Telepon</dt><dd id="selectedCustomerPhone">{{ $selectedPelanggan?->no_telp }}</dd></div>
+                        <div><dt>Riwayat Transaksi</dt><dd><span id="selectedCustomerTransactions">{{ $selectedPelanggan?->transaksi_count ?? 0 }}</span> Transaksi</dd></div>
+                    </dl>
+                </aside>
+                <input type="hidden" name="pelanggan_id" id="selectedCustomerId" value="{{ $selectedPelanggan?->id ?? '' }}">
             </section>
 
             <div class="cucian-figma-grid">
+                <div class="cucian-figma-field">
+                    <label for="customerPhone">No. Telepon <b>*</b></label>
+                    <input type="tel" id="customerPhone" name="no_telp" value="{{ $selectedPelanggan?->no_telp ?? old('no_telp') }}" inputmode="numeric" autocomplete="tel" placeholder="Contoh: 081242910340" required aria-describedby="customerPhoneHelp customerLookupFeedback">
+                    <small id="customerPhoneHelp">Pelanggan lama: masukkan 4 digit terakhir lalu tekan Enter. Jika belum terdaftar, masukkan nomor lengkap yang diawali 08 (maksimal 13 digit).</small>
+                    <p class="existing-customer-feedback" id="customerLookupFeedback" role="status" hidden></p>
+                    <div class="existing-customer-results" id="existingCustomerResults" role="region" aria-label="Hasil pencarian pelanggan" aria-live="polite" hidden></div>
+                </div>
                 <label class="cucian-figma-field">
                     <span>No. Nota</span>
                     <input class="nota-preview" type="text" placeholder="Contoh: GL-0000-000" disabled>
@@ -229,13 +202,7 @@
                 </label>
                 <label class="cucian-figma-field">
                     <span>Nama Pelanggan <b>*</b></span>
-                    <input type="text" id="customerName" name="nama_pelanggan" value="{{ $customerType === 'lama' ? ($selectedPelanggan?->nama_pelanggan ?? '') : old('nama_pelanggan') }}" maxlength="255" placeholder="{{ $customerType === 'lama' ? 'Pilih pelanggan lama terlebih dahulu' : 'Masukkan nama pelanggan' }}" @required($customerType === 'baru') @readonly($customerType === 'lama')>
-                </label>
-
-                <label class="cucian-figma-field">
-                    <span>No. Telepon <b>*</b></span>
-                    <input type="tel" id="customerPhone" name="no_telp" value="{{ $customerType === 'lama' ? ($selectedPelanggan?->no_telp ?? '') : old('no_telp') }}" maxlength="13" inputmode="numeric" pattern="08[0-9]{8,11}" placeholder="{{ $customerType === 'lama' ? 'Pilih pelanggan lama terlebih dahulu' : 'Contoh: 081242910340' }}" @required($customerType === 'baru') @readonly($customerType === 'lama')>
-                    <small>Gunakan nomor yang diawali 08, maksimal 13 digit.</small>
+                    <input type="text" id="customerName" name="nama_pelanggan" value="{{ $selectedPelanggan?->nama_pelanggan ?? old('nama_pelanggan') }}" maxlength="255" placeholder="Masukkan nama pelanggan" required @readonly($selectedPelanggan)>
                 </label>
                 <label class="cucian-figma-field">
                     <span>Jenis Layanan <b>*</b></span>
@@ -319,13 +286,9 @@
     <script>
         (() => {
             const form = document.querySelector('.cucian-form-card, .cucian-figma-card');
-            const customerModeInputs = form?.querySelectorAll('[name="jenis_pelanggan"]');
-            const customerModeMessage = form?.querySelector('#customerModeMessage span');
-            const existingCustomerPanel = form?.querySelector('#existingCustomerPanel');
-            const customerSearchInput = form?.querySelector('#existingCustomerSearch');
-            const customerSearchButton = form?.querySelector('#searchExistingCustomer');
+            const customerSearchInput = form?.querySelector('#customerPhone');
             const customerResults = form?.querySelector('#existingCustomerResults');
-            const customerFeedback = form?.querySelector('#existingCustomerFeedback');
+            const customerFeedback = form?.querySelector('#customerLookupFeedback');
             const selectedCustomerCard = form?.querySelector('#existingCustomerSelected');
             const selectedCustomerId = form?.querySelector('#selectedCustomerId');
             const customerNameInput = form?.querySelector('#customerName');
@@ -333,52 +296,6 @@
             const selectedCustomerName = form?.querySelector('#selectedCustomerName');
             const selectedCustomerPhone = form?.querySelector('#selectedCustomerPhone');
             const selectedCustomerTransactions = form?.querySelector('#selectedCustomerTransactions');
-
-            const clearSelectedCustomer = () => {
-                if (selectedCustomerId) selectedCustomerId.value = '';
-                if (customerNameInput) customerNameInput.value = '';
-                if (customerPhoneInput) customerPhoneInput.value = '';
-                if (selectedCustomerName) selectedCustomerName.textContent = '';
-                if (selectedCustomerPhone) selectedCustomerPhone.textContent = '';
-                if (selectedCustomerTransactions) selectedCustomerTransactions.textContent = '0';
-                if (selectedCustomerCard) selectedCustomerCard.hidden = true;
-            };
-
-            const syncCustomerMode = (clearSelection = false) => {
-                const isExisting = form?.querySelector('[name="jenis_pelanggan"]:checked')?.value === 'lama';
-                if (existingCustomerPanel) existingCustomerPanel.hidden = !isExisting;
-                if (customerNameInput) {
-                    customerNameInput.readOnly = isExisting;
-                    customerNameInput.required = !isExisting;
-                    customerNameInput.placeholder = isExisting ? 'Pilih pelanggan lama terlebih dahulu' : 'Masukkan nama pelanggan';
-                }
-                if (customerPhoneInput) {
-                    customerPhoneInput.readOnly = isExisting;
-                    customerPhoneInput.required = !isExisting;
-                    customerPhoneInput.placeholder = isExisting ? 'Pilih pelanggan lama terlebih dahulu' : 'Contoh: 0812-4291-0340';
-                }
-                if (customerModeMessage) {
-                    customerModeMessage.textContent = isExisting
-                        ? 'Cari pelanggan lama dengan nama atau empat digit terakhir nomor telepon, lalu pilih data yang sesuai.'
-                        : 'Pilih Pelanggan Baru untuk menambahkan data pelanggan, atau Pelanggan Lama untuk mencari pelanggan yang sudah terdaftar.';
-                }
-                if (clearSelection) {
-                    clearSelectedCustomer();
-                    if (customerSearchInput) customerSearchInput.value = '';
-                    if (customerResults) {
-                        customerResults.replaceChildren();
-                        customerResults.hidden = true;
-                    }
-                    if (customerFeedback) {
-                        customerFeedback.textContent = '';
-                        customerFeedback.hidden = true;
-                        customerFeedback.classList.remove('is-error');
-                    }
-                }
-            };
-
-            customerModeInputs?.forEach((radio) => radio.addEventListener('change', () => syncCustomerMode(true)));
-            syncCustomerMode();
 
             const showCustomerFeedback = (message, isError = false) => {
                 if (!customerFeedback) return;
@@ -391,10 +308,12 @@
                 if (selectedCustomerId) selectedCustomerId.value = customer.id;
                 if (customerNameInput) customerNameInput.value = customer.nama;
                 if (customerPhoneInput) customerPhoneInput.value = customer.telepon;
+                if (customerNameInput) customerNameInput.readOnly = true;
                 if (selectedCustomerName) selectedCustomerName.textContent = customer.nama;
                 if (selectedCustomerPhone) selectedCustomerPhone.textContent = customer.telepon;
                 if (selectedCustomerTransactions) selectedCustomerTransactions.textContent = customer.jumlah_transaksi;
                 if (selectedCustomerCard) selectedCustomerCard.hidden = false;
+                if (customerResults) customerResults.hidden = true;
                 customerResults?.querySelectorAll('[data-customer-id]').forEach((button) => {
                     const selected = button.dataset.customerId === String(customer.id);
                     button.classList.toggle('is-selected', selected);
@@ -402,7 +321,7 @@
                     const marker = button.querySelector('.existing-customer-result-state');
                     if (marker) marker.textContent = selected ? 'Dipilih' : '';
                 });
-                showCustomerFeedback('Data pelanggan lama siap digunakan untuk transaksi ini.');
+                showCustomerFeedback('Riwayat pelanggan ditemukan. Nama dan nomor telepon terisi otomatis.');
             };
 
             const renderCustomerResults = (customers) => {
@@ -447,16 +366,15 @@
             };
 
             const searchExistingCustomers = async () => {
-                const query = customerSearchInput?.value.trim() || '';
-                if (!query) {
-                    showCustomerFeedback('Masukkan nama pelanggan atau empat digit terakhir nomor telepon.', true);
+                const digits = customerSearchInput?.value.replace(/\D/g, '') || '';
+                if (digits.length !== 4) {
+                    showCustomerFeedback('Masukkan empat digit terakhir nomor telepon pelanggan, lalu tekan Enter.', true);
                     customerSearchInput?.focus();
                     return;
                 }
 
                 const searchUrl = form?.dataset.customerSearchUrl;
                 if (!searchUrl) return;
-                if (customerSearchButton) customerSearchButton.disabled = true;
                 if (customerResults) {
                     customerResults.replaceChildren();
                     customerResults.hidden = true;
@@ -465,7 +383,7 @@
 
                 try {
                     const url = new URL(searchUrl, window.location.origin);
-                    url.searchParams.set('q', query);
+                    url.searchParams.set('q', digits);
                     const response = await fetch(url, { headers: { Accept: 'application/json' } });
                     const data = await response.json();
                     if (!response.ok) {
@@ -473,41 +391,81 @@
                         return;
                     }
                     if (!data.results?.length) {
-                        showCustomerFeedback('Pelanggan tidak ditemukan. Periksa kembali nama atau empat digit nomor telepon.');
+                        if (selectedCustomerId) selectedCustomerId.value = '';
+                        if (customerNameInput) {
+                            customerNameInput.value = '';
+                            customerNameInput.readOnly = false;
+                        }
+                        if (customerPhoneInput) {
+                            customerPhoneInput.value = '';
+                            customerPhoneInput.focus();
+                        }
+                        if (selectedCustomerCard) selectedCustomerCard.hidden = true;
+                        showCustomerFeedback('Data pelanggan belum pernah melakukan transaksi sebelumnya. Masukkan nomor telepon lengkap dan nama pelanggan.', true);
+                        return;
+                    }
+                    if (data.results.length === 1) {
+                        chooseExistingCustomer(data.results[0]);
+                        if (customerResults) customerResults.hidden = true;
                         return;
                     }
                     showCustomerFeedback('Pilih salah satu pelanggan dari hasil pencarian.');
                     renderCustomerResults(data.results);
                 } catch {
                     showCustomerFeedback('Pencarian belum dapat dilakukan. Silakan coba kembali.', true);
-                } finally {
-                    if (customerSearchButton) customerSearchButton.disabled = false;
                 }
             };
 
-            customerSearchButton?.addEventListener('click', searchExistingCustomers);
             customerSearchInput?.addEventListener('keydown', (event) => {
                 if (event.key === 'Enter') {
-                    event.preventDefault();
-                    searchExistingCustomers();
+                    const digits = customerSearchInput.value.replace(/\D/g, '');
+                    if (digits.length === 4) {
+                        event.preventDefault();
+                        searchExistingCustomers();
+                    }
                 }
             });
             customerSearchInput?.addEventListener('input', () => {
                 if (selectedCustomerId?.value) {
-                    clearSelectedCustomer();
-                    showCustomerFeedback('Cari dan pilih kembali pelanggan yang sesuai.');
+                    selectedCustomerId.value = '';
+                    if (customerNameInput) {
+                        customerNameInput.value = '';
+                        customerNameInput.readOnly = false;
+                    }
+                    if (selectedCustomerCard) selectedCustomerCard.hidden = true;
+                }
+                if (customerResults) {
+                    customerResults.replaceChildren();
+                    customerResults.hidden = true;
+                }
+                if (customerFeedback) {
+                    customerFeedback.textContent = '';
+                    customerFeedback.hidden = true;
+                    customerFeedback.classList.remove('is-error');
                 }
             });
 
             form?.addEventListener('submit', (event) => {
-                const isExisting = form.querySelector('[name="jenis_pelanggan"]:checked')?.value === 'lama';
-                if (isExisting && !selectedCustomerId?.value) {
+                if ((customerPhoneInput?.value.replace(/\D/g, '').length ?? 0) === 4) {
                     event.preventDefault();
-                    showCustomerFeedback('Cari dan pilih pelanggan lama terlebih dahulu.', true);
-                    document.dispatchEvent(new CustomEvent('admin:required-missing', { detail: { focusTarget: customerSearchInput } }));
+                    showCustomerFeedback('Tekan Enter setelah memasukkan empat digit terakhir nomor telepon untuk mencari riwayat pelanggan.', true);
+                    customerPhoneInput.focus();
                 }
             });
-            form?.addEventListener('reset', () => window.setTimeout(() => syncCustomerMode(), 0));
+            form?.addEventListener('reset', () => window.setTimeout(() => {
+                if (selectedCustomerId) selectedCustomerId.value = '';
+                if (customerNameInput) customerNameInput.readOnly = false;
+                if (selectedCustomerCard) selectedCustomerCard.hidden = true;
+                if (customerResults) {
+                    customerResults.replaceChildren();
+                    customerResults.hidden = true;
+                }
+                if (customerFeedback) {
+                    customerFeedback.textContent = '';
+                    customerFeedback.hidden = true;
+                    customerFeedback.classList.remove('is-error');
+                }
+            }, 0));
 
             const entryDate = form?.querySelector('[name="tanggal_masuk"][data-date-display]');
             const entryPicker = entryDate?.closest('[data-date-field]')?.querySelector('[data-date-picker]');

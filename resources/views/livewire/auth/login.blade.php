@@ -11,8 +11,12 @@
 
         <x-auth-session-status class="admin-login-status" :status="session('status')" />
 
-        <form method="POST" action="{{ route('login.store') }}" class="admin-login-form">
+        <form method="POST" action="{{ route('login.store') }}" class="admin-login-form" novalidate data-admin-login-form>
             @csrf
+
+            <p class="admin-login-validation-message" id="login-required-message" role="alert" hidden>
+                Silakan isi username dan password terlebih dahulu sebelum mengklik tombol Login Admin.
+            </p>
 
             <div class="admin-login-field-wrap">
                 <label class="sr-only" for="login-username">Username</label>
@@ -87,8 +91,35 @@
     </div>
 
     <script>
-        const passwordToggle = document.querySelector('[data-password-toggle]');
+        const loginForm = document.querySelector('[data-admin-login-form]');
+        const usernameField = document.getElementById('login-username');
         const passwordField = document.getElementById('login-password');
+        const requiredMessage = document.getElementById('login-required-message');
+
+        loginForm?.addEventListener('submit', (event) => {
+            const missingFields = [usernameField, passwordField].filter((field) => !field.value.trim());
+            [usernameField, passwordField].forEach((field) => field.removeAttribute('aria-invalid'));
+
+            if (!missingFields.length) {
+                requiredMessage.hidden = true;
+                return;
+            }
+
+            event.preventDefault();
+            requiredMessage.hidden = false;
+            missingFields.forEach((field) => field.setAttribute('aria-invalid', 'true'));
+            missingFields[0].focus();
+        });
+
+        loginForm?.addEventListener('input', () => {
+            if (usernameField.value.trim() && passwordField.value.trim()) {
+                requiredMessage.hidden = true;
+                usernameField.removeAttribute('aria-invalid');
+                passwordField.removeAttribute('aria-invalid');
+            }
+        });
+
+        const passwordToggle = document.querySelector('[data-password-toggle]');
 
         passwordToggle?.addEventListener('click', () => {
             const showPassword = passwordField.type === 'password';

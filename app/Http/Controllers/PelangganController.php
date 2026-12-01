@@ -9,7 +9,6 @@ use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -91,46 +90,6 @@ class PelangganController extends Controller
             'cucianBerjalan', 'statusRingkasan', 'jumlahSegment', 'bulan', 'tahun',
             'namaBulan', 'search', 'paketId', 'aktivitas'
         ));
-    }
-
-    public function create(): View
-    {
-        return view('pelanggan.form', ['pelanggan' => null]);
-    }
-
-    public function store(Request $request): RedirectResponse|JsonResponse
-    {
-        $request->merge([
-            'no_telp' => preg_replace('/\D+/', '', (string) $request->input('no_telp', '')) ?? '',
-        ]);
-
-        $validated = $request->validate([
-            'nama_pelanggan' => ['required', 'string', 'max:255'],
-            'no_telp' => ['required', 'digits_between:10,13', 'regex:/\A08[0-9]{8,11}\z/', 'unique:pelanggan,no_telp'],
-        ], [
-            'nama_pelanggan.required' => 'Nama pelanggan wajib diisi.',
-            'no_telp.required' => 'Nomor telepon wajib diisi.',
-            'no_telp.digits_between' => 'Nomor telepon harus terdiri dari 10 sampai 13 angka.',
-            'no_telp.regex' => 'Nomor telepon harus diawali 08 dan berisi maksimal 13 digit.',
-            'no_telp.unique' => 'Nomor telepon sudah terdaftar.',
-        ]);
-
-        $pelanggan = Pelanggan::create($validated);
-
-        $pelangganCode = 'PLG-GL-'.str_pad((string) $pelanggan->id, 3, '0', STR_PAD_LEFT);
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'message' => 'Data berhasil disimpan.',
-                'customer_id' => $pelanggan->id,
-                'customer_code' => $pelangganCode,
-                'redirect_url' => route('pelanggan.index'),
-            ], 201);
-        }
-
-        return redirect()->route('pelanggan.index')
-            ->with('success', 'Data pelanggan berhasil ditambahkan.')
-            ->with('pelanggan_created_id', $pelanggan->id);
     }
 
     public function show(Pelanggan $pelanggan): View

@@ -183,7 +183,7 @@ class CucianController extends Controller
             ->whereRaw('LOWER(status) = ?', ['aktif'])
             ->orderBy('nama_paket')
             ->get();
-        $selectedCustomerId = old('jenis_pelanggan') === 'lama' ? old('pelanggan_id') : null;
+        $selectedCustomerId = old('pelanggan_id');
         $selectedPelanggan = is_numeric($selectedCustomerId)
             ? Pelanggan::query()->withCount('transaksi')->find((int) $selectedCustomerId)
             : null;
@@ -250,12 +250,12 @@ class CucianController extends Controller
 
         $transaksi = DB::transaction(function () use ($validated, $paket) {
             /** @var Pelanggan $pelanggan */
-            $pelanggan = $validated['jenis_pelanggan'] === 'lama'
+            $pelanggan = ! empty($validated['pelanggan_id'])
                 ? Pelanggan::query()->findOrFail($validated['pelanggan_id'])
-                : Pelanggan::updateOrCreate(
-                    ['no_telp' => $validated['no_telp']],
-                    ['nama_pelanggan' => $validated['nama_pelanggan']],
-                );
+                : Pelanggan::query()->create([
+                    'nama_pelanggan' => $validated['nama_pelanggan'],
+                    'no_telp' => $validated['no_telp'],
+                ]);
 
             $transaksi = Transaksi::create([
                 'no_nota' => $this->nomorNota($validated['tanggal_masuk']),
@@ -393,14 +393,10 @@ class CucianController extends Controller
     private function validatedDataCucianBaru(Request $request): array
     {
         $this->normalizeDateInputs($request);
-        $jenisPelanggan = (string) $request->input('jenis_pelanggan', '');
-        $noTelp = $jenisPelanggan === 'baru'
-            ? (preg_replace('/\D+/', '', (string) $request->input('no_telp', '')) ?? '')
-            : null;
+        $noTelp = preg_replace('/\D+/', '', (string) $request->input('no_telp', '')) ?? '';
         $totalHarga = preg_replace('/\D+/', '', (string) $request->input('total_harga', '')) ?? '';
         $request->merge([
             'no_telp' => $noTelp,
-            'nama_pelanggan' => $jenisPelanggan === 'baru' ? $request->input('nama_pelanggan') : null,
             'total_harga' => $totalHarga,
         ]);
 
@@ -409,18 +405,24 @@ class CucianController extends Controller
         $aturanJumlah = $unitLayanan === 'kg'
             ? ['required', 'numeric', 'min:3', 'max:99999']
             : ['required', 'integer', 'min:1', 'max:99999'];
+        $uniquePhone = Rule::unique('pelanggan', 'no_telp');
+        $selectedCustomerId = filter_var($request->input('pelanggan_id'), FILTER_VALIDATE_INT);
+        if ($selectedCustomerId) {
+            $existingCustomerId = Pelanggan::query()->whereKey($selectedCustomerId)->value('id');
+            if ($existingCustomerId) {
+                $uniquePhone->ignore((int) $existingCustomerId);
+            }
+        }
 
         return $request->validate([
-            'jenis_pelanggan' => ['required', Rule::in(['baru', 'lama'])],
-            'pelanggan_id' => $jenisPelanggan === 'lama'
-                ? ['required', 'integer', 'exists:pelanggan,id']
-                : ['nullable', 'integer'],
-            'nama_pelanggan' => $jenisPelanggan === 'baru'
-                ? ['required', 'string', 'max:255']
-                : ['nullable', 'string', 'max:255'],
-            'no_telp' => $jenisPelanggan === 'baru'
-                ? ['required', 'digits_between:10,13', 'regex:/\A08[0-9]{8,11}\z/', Rule::unique('pelanggan', 'no_telp')]
-                : ['nullable', 'digits_between:10,13'],
+            'pelanggan_id' => ['nullable', 'integer', 'exists:pelanggan,id'],
+            'nama_pelanggan' => ['required', 'string', 'max:255'],
+            'no_telp' => [
+                'required',
+                'digits_between:10,13',
+                'regex:/\A08[0-9]{8,11}\z/',
+                $uniquePhone,
+            ],
             'layanan' => ['required', Rule::in(array_keys(LaundryOptions::SERVICES))],
             'berat_qty' => $aturanJumlah,
             'tanggal_masuk' => ['required', 'date_format:Y-m-d'],
@@ -434,11 +436,8 @@ class CucianController extends Controller
             'no_telp.required' => 'Nomor telepon wajib diisi.',
             'no_telp.digits_between' => 'Nomor telepon harus berisi 10 sampai 13 angka.',
             'no_telp.regex' => 'Nomor telepon harus diawali 08 dan berisi maksimal 13 digit.',
-            'no_telp.unique' => 'Nomor telepon ini sudah terdaftar. Pilih Pelanggan Lama untuk menggunakan data pelanggan yang ada.',
-            'jenis_pelanggan.required' => 'Pilih jenis pelanggan terlebih dahulu.',
-            'jenis_pelanggan.in' => 'Jenis pelanggan yang dipilih tidak valid.',
-            'pelanggan_id.required' => 'Cari dan pilih pelanggan lama terlebih dahulu.',
-            'pelanggan_id.exists' => 'Pelanggan yang dipilih tidak ditemukan. Cari kembali pelanggan tersebut.',
+            'no_telp.unique' => 'Nomor telepon ini sudah terdaftar. Masukkan empat digit terakhir lalu tekan Enter untuk memuat data pelanggan.',
+            'pelanggan_id.exists' => 'Data pelanggan yang dipilih tidak ditemukan. Cari kembali dengan empat digit terakhir nomor telepon.',
             'layanan.required' => 'Pilih jenis layanan terlebih dahulu.',
             'layanan.in' => 'Jenis layanan yang dipilih tidak tersedia.',
             'tanggal_masuk.date_format' => 'Tanggal masuk harus mengikuti format tanggal yang dipilih pada Pengaturan.',

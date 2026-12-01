@@ -10,7 +10,7 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'ichabong19@gmail.com'],
+            ['email' => 'glaundry038@gmail.com'],
             [
                 'name' => "Admin G'Laundry",
                 'username' => 'Andinurulrahmadani',

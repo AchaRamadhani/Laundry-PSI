@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'variant' => null])
 
 <!doctype html>
 <html lang="id">
@@ -7,8 +7,8 @@
     <link rel="stylesheet" href="{{ asset('css/admin-login.css') }}?v={{ filemtime(public_path('css/admin-login.css')) }}">
 </head>
 <body class="admin-login-body">
-    <main class="admin-login-page">
-        <div class="admin-login-card">
+    <main class="admin-login-page {{ $variant ? 'admin-login-page--'.$variant : '' }}">
+        <div class="admin-login-card {{ $variant ? 'admin-login-card--'.$variant : '' }}">
             {{ $slot }}
         </div>
     </main>

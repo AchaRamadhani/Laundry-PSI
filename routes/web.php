@@ -52,7 +52,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/pelanggan/aktivitas', [PelangganController::class, 'aktivitas'])->name('pelanggan.aktivitas');
 
     // Modul Pelanggan
-    Route::resource('pelanggan', PelangganController::class);
+    Route::resource('pelanggan', PelangganController::class)->except(['create', 'store']);
 
     Route::resource('paket-laundry', PaketLaundryController::class)
         ->parameters(['paket-laundry' => 'paket']);
