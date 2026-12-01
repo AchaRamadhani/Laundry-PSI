@@ -131,7 +131,7 @@
                             </div>
                             <p class="status-whatsapp-hint">Setelah pesan terkirim di WhatsApp, kembali ke sini lalu tandai sudah dikirim agar tombol tidak muncul lagi.</p>
                         @elseif ($terpilih->completion_whatsapp_sent_at)
-                            <p class="status-completion-sent-note" role="status">Pesan WhatsApp sudah dikirim pada {{ $terpilih->completion_whatsapp_sent_at->format('d/m/Y, H.i') }}.</p>
+                            <p class="status-completion-sent-note" role="status">Pesan WhatsApp sudah dikirim pada {{ \App\Support\LaundryDateFormatter::format($terpilih->completion_whatsapp_sent_at, true) }}.</p>
                         @endif
                         <div class="status-progress-track">
                             @foreach ($tahapan as $index => $step)

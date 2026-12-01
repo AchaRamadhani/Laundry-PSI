@@ -1,5 +1,9 @@
 <x-layouts::app :title="__('Dashboard')">
-    @php($totalLayanan = $dataLayanan->sum('jumlah'))
+    @php
+        $totalLayanan = $dataLayanan->sum('jumlah');
+        $dateFormat = \App\Support\LaundryDateFormatter::pattern();
+        $datePlaceholder = \App\Support\LaundryDateFormatter::inputPlaceholder();
+    @endphp
 
     <div class="dashboard-page">
         <section class="dashboard-intro">
@@ -141,7 +145,12 @@
         <section class="dashboard-daily-operations" aria-label="Transaksi dan grafik status berdasarkan tanggal masuk">
             <form class="dashboard-period daily-date-filter" method="GET" action="{{ route('dashboard') }}">
                 <label class="sr-only" for="dashboard-operational-date">Pilih tanggal transaksi dan diagram</label>
-                <input id="dashboard-operational-date" type="date" name="tanggal_operasional" value="{{ $tanggalOperasional }}" onchange="this.form.submit()">
+                <div class="date-input-control dashboard-operational-date-control" data-date-field>
+                    <input id="dashboard-operational-date" type="text" value="{{ \App\Support\LaundryDateFormatter::formatInput($tanggalOperasional) }}" data-date-display data-date-format="{{ $dateFormat }}" placeholder="{{ $datePlaceholder }}" autocomplete="off" readonly aria-label="Pilih tanggal transaksi dan diagram">
+                    <input class="date-picker-native" type="date" data-date-picker value="{{ $tanggalOperasional }}" tabindex="-1" aria-hidden="true">
+                    <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Buka kalender tanggal operasional"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+                    <input type="hidden" name="tanggal_operasional" value="{{ $tanggalOperasional }}" data-date-value>
+                </div>
                 <input type="hidden" name="bulan" value="{{ $bulan }}">
                 <input type="hidden" name="tahun" value="{{ $tahun }}">
                 <input type="hidden" name="status" value="{{ $statusFilter }}">
@@ -160,7 +169,7 @@
                                     <td>{{ $transaksi->nama_pelanggan ?? 'Pelanggan tidak ditemukan' }}</td>
                                     <td class="service-cell" title="{{ $transaksi->nama_layanan }}">{{ $transaksi->nama_layanan }}</td>
                                     <td><span class="order-status" style="--status-color: {{ $transaksi->status_warna }}">{{ $transaksi->status_label }}</span></td>
-                                    <td class="daily-estimate-time">{{ $transaksi->estimasi_selesai ? \Carbon\Carbon::parse($transaksi->estimasi_selesai)->format('H:i') : '—' }}</td>
+                                    <td class="daily-estimate-time">{{ \App\Support\LaundryDateFormatter::format($transaksi->estimasi_selesai) }}</td>
                                 </tr>
                             @empty
                                 <tr><td class="empty-table-row" colspan="5">Tidak ada transaksi pada tanggal ini.</td></tr>
@@ -215,7 +224,17 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ asset('js/date-format.js') }}?v={{ filemtime(public_path('js/date-format.js')) }}" defer></script>
     <script>
+        (() => {
+            const operationalDatePicker = document.querySelector('.daily-date-filter [data-date-picker]');
+            const operationalDateValue = document.querySelector('.daily-date-filter [data-date-value]');
+            operationalDatePicker?.addEventListener('change', () => {
+                operationalDateValue.value = operationalDatePicker.value;
+                if (operationalDatePicker.value) operationalDatePicker.form?.requestSubmit();
+            });
+        })();
+
         document.addEventListener('DOMContentLoaded', () => {
             const revenueLabels = @json($pendapatanHarian->pluck('hari')->values());
             const revenueValues = @json($pendapatanHarian->pluck('pendapatan')->values());

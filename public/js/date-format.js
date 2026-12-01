@@ -56,6 +56,7 @@
         const field = display.closest('[data-date-field]');
         const picker = field?.querySelector('[data-date-picker]');
         const trigger = field?.querySelector('[data-date-picker-trigger]');
+        const valueField = field?.querySelector('[data-date-value]');
         const format = display.dataset.dateFormat || 'd/m/Y';
 
         if (!picker) return;
@@ -63,8 +64,13 @@
 
         const syncPicker = () => {
             const isoDate = parseDisplayDate(display.value, format);
-            if (isoDate) picker.value = isoDate;
-            else if (display.value.trim() === '') picker.value = '';
+            if (isoDate) {
+                picker.value = isoDate;
+                if (valueField) valueField.value = isoDate;
+            } else if (display.value.trim() === '') {
+                picker.value = '';
+                if (valueField) valueField.value = '';
+            }
             return isoDate;
         };
 
@@ -83,6 +89,7 @@
         picker.addEventListener('change', () => {
             if (picker.value) {
                 display.value = formatIsoDate(picker.value, format);
+                if (valueField) valueField.value = picker.value;
                 notifyDateChange(picker.value);
             }
         });
