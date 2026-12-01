@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\LaundryOptions;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -121,36 +120,53 @@ class DashboardController extends Controller
             default => ucfirst(str_replace('_', ' ', $status)),
         };
 
-        $statusFilter = strtolower(trim((string) $request->query('status', '')));
-        if (! array_key_exists($statusFilter, LaundryOptions::STATUSES)) {
-            $statusFilter = '';
-        }
+        $kelompokStatusDashboard = [
+            'antrean' => [
+                'key' => 'antrean',
+                'label' => 'Antrean',
+                'warna' => '#62b5f7',
+                'status' => ['antrean', 'antrian'],
+            ],
+            'proses' => [
+                'key' => 'proses',
+                'label' => 'Proses',
+                'warna' => '#ff9f1c',
+                'status' => ['proses', 'diproses', 'dicuci', 'dikeringkan', 'pengeringan', 'disetrika'],
+            ],
+            'selesai' => [
+                'key' => 'selesai',
+                'label' => 'Selesai',
+                'warna' => '#55b85f',
+                'status' => ['selesai', 'diambil'],
+            ],
+        ];
+
+        $statusFilterInput = strtolower(trim((string) $request->query('status', '')));
+        $statusFilter = match ($statusFilterInput) {
+            'antrean', 'antrian' => 'antrean',
+            'proses', 'diproses', 'dicuci', 'dikeringkan', 'pengeringan', 'disetrika' => 'proses',
+            'selesai', 'diambil' => 'selesai',
+            default => '',
+        };
 
         $transaksiStatus = clone $transaksiBulan;
         if ($statusFilter !== '') {
-            $statusAliases = match ($statusFilter) {
-                'antrean' => ['antrean', 'antrian'],
-                'diproses' => ['diproses', 'proses'],
-                'dikeringkan' => ['dikeringkan', 'pengeringan'],
-                default => [$statusFilter],
-            };
-            $transaksiStatus->whereIn(DB::raw('LOWER(status_cucian)'), $statusAliases);
+            $transaksiStatus->whereIn(
+                DB::raw('LOWER(TRIM(status_cucian))'),
+                $kelompokStatusDashboard[$statusFilter]['status']
+            );
         }
 
-        $dataStatus = $transaksiStatus
-            ->select(
-                'status_cucian',
-                DB::raw('COUNT(*) as jumlah')
-            )
-            ->groupBy('status_cucian')
-            ->orderBy('status_cucian')
-            ->get()
-            ->map(function ($status) use ($labelStatus, $warnaStatus) {
-                $key = strtolower(trim($status->status_cucian));
-                $status->label = $labelStatus($status->status_cucian);
-                $status->warna = $warnaStatus[$key] ?? '#96a3b8';
-
-                return $status;
+        $dataStatus = collect($kelompokStatusDashboard)
+            ->map(function (array $kelompok) use ($transaksiStatus) {
+                return (object) [
+                    'key' => $kelompok['key'],
+                    'label' => $kelompok['label'],
+                    'warna' => $kelompok['warna'],
+                    'jumlah' => (clone $transaksiStatus)
+                        ->whereIn(DB::raw('LOWER(TRIM(status_cucian))'), $kelompok['status'])
+                        ->count(),
+                ];
             });
 
         $totalStatus = $dataStatus->sum('jumlah');
@@ -159,28 +175,7 @@ class DashboardController extends Controller
         $transaksiTahap = DB::table('transaksi')
             ->whereDate('tanggal_masuk', $tanggalOperasional);
 
-        $kelompokStatusHariIni = [
-            [
-                'key' => 'antrean',
-                'label' => 'Antrean',
-                'warna' => '#62b5f7',
-                'status' => ['antrean', 'antrian'],
-            ],
-            [
-                'key' => 'proses',
-                'label' => 'Proses',
-                'warna' => '#ff9f1c',
-                'status' => ['proses', 'diproses', 'dicuci', 'dikeringkan', 'pengeringan', 'disetrika'],
-            ],
-            [
-                'key' => 'selesai',
-                'label' => 'Selesai',
-                'warna' => '#55b85f',
-                'status' => ['selesai', 'diambil'],
-            ],
-        ];
-
-        $dataTahapOperasional = collect($kelompokStatusHariIni)->map(function (array $kelompok) use ($transaksiTahap) {
+        $dataTahapOperasional = collect($kelompokStatusDashboard)->map(function (array $kelompok) use ($transaksiTahap) {
             return (object) [
                 'key' => $kelompok['key'],
                 'label' => $kelompok['label'],

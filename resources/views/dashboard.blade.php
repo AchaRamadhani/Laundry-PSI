@@ -109,8 +109,8 @@
                         <label class="sr-only" for="dashboard-status-filter">Pilih status cucian</label>
                         <select id="dashboard-status-filter" name="status" onchange="this.form.submit()">
                             <option value="" @selected($statusFilter === '')>Semua Status</option>
-                            @foreach (\App\Support\LaundryOptions::STATUSES as $key => $label)
-                                <option value="{{ $key }}" @selected($statusFilter === $key)>{{ $label }}</option>
+                            @foreach ($dataStatus as $status)
+                                <option value="{{ $status->key }}" @selected($statusFilter === $status->key)>{{ $status->label }}</option>
                             @endforeach
                         </select>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
