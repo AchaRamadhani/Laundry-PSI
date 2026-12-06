@@ -26,8 +26,7 @@ class WhatsAppNota
         $statusPembayaran = $transaksi->status_pembayaran_label;
         $metodePembayaran = $transaksi->metode_pembayaran_label;
 
-        $tanggalMasuk = LaundryDateFormatter::format($transaksi->tanggal_masuk)
-            .', '.($transaksi->created_at?->format('H.i') ?? '00.00');
+        $tanggalMasuk = LaundryDateFormatter::formatDateTime($transaksi->tanggal_masuk, $transaksi->created_at);
 
         $estimasiSelesai = $transaksi->estimasi_selesai
             ? LaundryDateFormatter::format($transaksi->estimasi_selesai)
@@ -124,10 +123,10 @@ class WhatsAppNota
         $websiteUrl = route('home');
         $catatanTransaksi = trim((string) $transaksi->catatan);
         $settings = LaundrySetting::query()->first();
-        $jamBuka = Carbon::parse($settings?->opening_time ?: '07:00')->format('H.i');
-        $mulaiIstirahat = Carbon::parse($settings?->break_start ?: '12:00')->format('H.i');
-        $selesaiIstirahat = Carbon::parse($settings?->break_end ?: '13:00')->format('H.i');
-        $jamTutup = Carbon::parse($settings?->closing_time ?: '21:00')->format('H.i');
+        $jamBuka = Carbon::parse($settings?->opening_time ?: '07:00')->format('H:i');
+        $mulaiIstirahat = Carbon::parse($settings?->break_start ?: '12:00')->format('H:i');
+        $selesaiIstirahat = Carbon::parse($settings?->break_end ?: '13:00')->format('H:i');
+        $jamTutup = Carbon::parse($settings?->closing_time ?: '21:00')->format('H:i');
         $layanan = $transaksi->detailTransaksi
             ->map(fn ($detail) => trim((string) $detail->paketLaundry?->nama_paket))
             ->filter()

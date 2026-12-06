@@ -58,7 +58,26 @@ class LaundryDateFormatter
         $date = Carbon::parse($value);
         $formatted = self::formatDate($date, self::pattern());
 
-        return $formatted.($includeTime ? ', '.$date->format('H.i') : '');
+        return $formatted.($includeTime ? ', '.$date->format('H:i') : '');
+    }
+
+    public static function formatDateTime(mixed $dateValue, mixed $timeValue = null): string
+    {
+        if (blank($dateValue)) {
+            return '—';
+        }
+
+        $date = Carbon::parse($dateValue);
+        $formatted = self::formatDate($date, self::pattern());
+
+        return blank($timeValue)
+            ? $formatted
+            : $formatted.', '.Carbon::parse($timeValue)->format('H:i');
+    }
+
+    public static function formatTime(mixed $value): string
+    {
+        return blank($value) ? '—' : Carbon::parse($value)->format('H:i');
     }
 
     public static function formatInput(mixed $value): string

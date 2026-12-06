@@ -4,11 +4,6 @@
         $donutGradient = $totalStatus
             ? 'conic-gradient(' . $statusRingkasan->map(fn ($item) => $item->warna . ' ' . number_format($item->mulai, 2, '.', '') . 'deg ' . number_format($item->akhir, 2, '.', '') . 'deg')->implode(', ') . ')'
             : 'conic-gradient(#e9edf3 0deg 360deg)';
-        $lastPage = $transaksi->lastPage();
-        $startPage = max(2, $transaksi->currentPage() - 1);
-        $endPage = min($lastPage - 1, $transaksi->currentPage() + 1);
-        if ($transaksi->currentPage() <= 3) $endPage = min($lastPage - 1, 5);
-        if ($transaksi->currentPage() >= $lastPage - 2) $startPage = max(2, $lastPage - 4);
     @endphp
 
     <div class="transaksi-page">
@@ -17,12 +12,12 @@
                 <h1>Transaksi</h1>
                 <p>Lihat riwayat transaksi dan nota pelanggan dengan rapi</p>
                 <div class="transaksi-note">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+                    <x-icons.ui name="information-circle" variant="solid" />
                     Nota digital dibuat otomatis saat data cucian disimpan. Kirim ulang nota akan membuka WhatsApp dengan pesan nota yang sudah terisi otomatis.
                 </div>
             </div>
             <a class="transaksi-export-button" href="{{ route('transaksi.cetak', request()->query()) }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
+                <x-icons.ui name="document-text" variant="solid" />
                 Ekspor Rekap
             </a>
         </section>
@@ -30,25 +25,31 @@
         @if (session('success'))<div class="cucian-alert success" role="status">{{ session('success') }}</div>@endif
 
         <section class="transaksi-metrics" aria-label="Ringkasan transaksi {{ $namaBulan[$bulan] }} {{ $tahun }}">
-            <article class="transaksi-metric"><span class="transaksi-metric-icon green"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 11h20l-2 17H8zM11 11a5 5 0 0 1 10 0M12 17v5m8-5v5"/></svg></span><div><span>Total Transaksi</span><strong>{{ number_format($totalTransaksi, 0, ',', '.') }}</strong><small>{{ $namaBulan[$bulan] }} {{ $tahun }}</small></div></article>
-            <article class="transaksi-metric"><span class="transaksi-metric-icon blue"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="21" rx="2"/><path d="M10 4v6m12-6v6M5 13h22M10 18h3m6 0h3m-12 5h3m6 0h3"/></svg></span><div><span>Transaksi Hari Ini</span><strong>{{ number_format($transaksiHariIni, 0, ',', '.') }}</strong><small>Transaksi masuk</small></div></article>
-            <article class="transaksi-metric"><span class="transaksi-metric-icon orange"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M16 9v8l5 3"/></svg></span><div><span>Belum Selesai</span><strong>{{ number_format($belumSelesai, 0, ',', '.') }}</strong><small>{{ $namaBulan[$bulan] }} {{ $tahun }}</small></div></article>
-            <article class="transaksi-metric"><span class="transaksi-metric-icon green"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="m10.5 16 4 4 7-8"/></svg></span><div><span>Selesai</span><strong>{{ number_format($selesai, 0, ',', '.') }}</strong><small>{{ $namaBulan[$bulan] }} {{ $tahun }}</small></div></article>
+            <article class="transaksi-metric"><span class="transaksi-metric-icon green"><x-icons.ui name="shopping-bag" variant="solid" /></span><div><span>Total Transaksi</span><strong>{{ number_format($totalTransaksi, 0, ',', '.') }}</strong><small>{{ $namaBulan[$bulan] }} {{ $tahun }}</small></div></article>
+            <article class="transaksi-metric"><span class="transaksi-metric-icon blue"><x-icons.ui name="calendar-days" variant="solid" /></span><div><span>Transaksi Hari Ini</span><strong>{{ number_format($transaksiHariIni, 0, ',', '.') }}</strong><small>
+                @if ($bulan === now()->month && $tahun === now()->year)
+                    {{ $transaksiHariIni > 0 ? 'Transaksi masuk' : 'Belum ada hari ini' }}
+                @else
+                    Hari ini di luar periode
+                @endif
+            </small></div></article>
+            <article class="transaksi-metric"><span class="transaksi-metric-icon orange"><x-icons.ui name="clock" variant="solid" /></span><div><span>Belum Selesai</span><strong>{{ number_format($belumSelesai, 0, ',', '.') }}</strong><small>{{ $namaBulan[$bulan] }} {{ $tahun }}</small></div></article>
+            <article class="transaksi-metric"><span class="transaksi-metric-icon green"><x-icons.ui name="check-circle" variant="solid" /></span><div><span>Selesai / Diambil</span><strong>{{ number_format($selesai, 0, ',', '.') }}</strong><small>{{ $namaBulan[$bulan] }} {{ $tahun }}</small></div></article>
         </section>
 
         <section class="transaksi-content-grid">
             <article class="cucian-panel transaksi-table-panel" id="transaksi-list">
                 <form class="transaksi-filters" action="{{ route('transaksi.index') }}" method="GET">
-                    <label class="transaksi-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" name="search" value="{{ $search }}" placeholder="Cari No Nota atau nama pelanggan..." aria-label="Cari transaksi"></label>
+                    <label class="transaksi-search-field"><x-icons.ui name="magnifying-glass" variant="outline" /><input type="search" name="search" value="{{ $search }}" placeholder="Cari No Nota atau nama pelanggan..." aria-label="Cari transaksi"></label>
                     <label class="sr-only" for="transaksi-status-filter">Semua status</label>
                     <select id="transaksi-status-filter" name="status"><option value="">Semua Status</option>@foreach ($filterStatus as $key => $label)<option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>@endforeach</select>
                     <label class="sr-only" for="transaksi-layanan-filter">Semua layanan</label>
                     <select id="transaksi-layanan-filter" name="layanan"><option value="">Semua Layanan</option>@foreach (\App\Support\LaundryOptions::SERVICES as $serviceKey => $service)<option value="{{ $serviceKey }}" @selected((string) $paketId === $serviceKey)>{{ $service['nama'] }}</option>@endforeach</select>
-                    <label class="transaksi-month-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><select name="bulan" aria-label="Pilih bulan">@foreach ($namaBulan as $nomor => $nama)<option value="{{ $nomor }}" @selected((int) $bulan === (int) $nomor)>{{ $nama }}</option>@endforeach</select></label>
+                    <label class="transaksi-month-field"><x-icons.ui name="calendar-days" variant="outline" /><select name="bulan" aria-label="Pilih bulan">@foreach ($namaBulan as $nomor => $nama)<option value="{{ $nomor }}" @selected((int) $bulan === (int) $nomor)>{{ $nama }}</option>@endforeach</select></label>
                     <input type="hidden" name="tahun" value="{{ $tahun }}">
-                    <button class="transaksi-filter-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5z"/></svg>Filter</button>
+                    <button class="transaksi-filter-button" type="submit"><x-icons.ui name="funnel" variant="solid" />Filter</button>
                 </form>
-                <a class="transaksi-reset" href="{{ route('transaksi.index') }}">↻ &nbsp; Reset Filter</a>
+                <a class="transaksi-reset" href="{{ route('transaksi.index') }}"><x-icons.ui name="arrow-path" variant="outline" />Reset Filter</a>
 
                 <div class="cucian-table-scroll transaksi-table-scroll">
                     <table class="transaksi-table">
@@ -84,13 +85,13 @@
                                     <td>{{ $item->pelanggan?->nama_pelanggan ?? 'Pelanggan dihapus' }}</td>
                                     <td class="transaksi-service" title="{{ $layananText }}">{{ $layananText ?: '—' }}</td>
                                     <td>{{ number_format((float) $jumlah, 2, ',', '.') }} {{ $isSatuan ? 'pcs' : 'kg' }}</td>
-                                    <td>{{ \App\Support\LaundryDateFormatter::format($item->tanggal_masuk) }}<small>{{ $item->created_at?->format('H.i') }}</small></td>
+                                    <td>{{ \App\Support\LaundryDateFormatter::formatDateTime($item->tanggal_masuk, $item->created_at) }}</td>
                                     <td>{{ \App\Support\LaundryDateFormatter::format($item->estimasi_selesai) }}</td>
                                     <td class="transaksi-price">Rp {{ number_format((float) $item->total_harga, 0, ',', '.') }}</td>
                                     <td><span class="cucian-status" style="--status-color: {{ $statusColor }}">{{ $statusText }}</span></td>
                                     <td>
                                         <div class="transaksi-row-actions">
-                                            <a href="{{ route('cucian.show', $item->no_nota) }}" class="row-action view" aria-label="Lihat nota {{ $item->no_nota }}" title="Lihat nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+                                            <a href="{{ route('cucian.show', $item->no_nota) }}" class="row-action view" aria-label="Lihat nota {{ $item->no_nota }}" title="Lihat nota"><x-icons.ui name="eye" variant="outline" /></a>
                                             @if ($notaWhatsapp)<a href="{{ $notaWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer" class="row-action whatsapp" data-whatsapp-choice aria-label="Pilih cara mengirim ringkasan transaksi {{ $item->no_nota }}" title="Kirim ringkasan transaksi via WhatsApp"><x-icons.whatsapp /></a>@else<span class="row-action whatsapp disabled" title="Nomor telepon belum tersedia"><x-icons.whatsapp /></span>@endif
                                         </div>
                                     </td>
@@ -102,31 +103,16 @@
                     </table>
                 </div>
 
-                <div class="cucian-pagination transaksi-pagination">
-                    <span>Menampilkan {{ $transaksi->firstItem() ?? 0 }}–{{ $transaksi->lastItem() ?? 0 }} dari {{ number_format($transaksi->total(), 0, ',', '.') }} data</span>
-                    <nav class="cucian-pages" aria-label="Navigasi halaman">
-                        @if ($transaksi->onFirstPage())<span class="page-arrow disabled" aria-hidden="true">‹</span>@else<a class="page-arrow" href="{{ $transaksi->previousPageUrl() }}" aria-label="Halaman sebelumnya">‹</a>@endif
-                        <a class="{{ $transaksi->currentPage() === 1 ? 'current' : '' }}" href="{{ $transaksi->url(1) }}">1</a>
-                        @if ($startPage > 2)<span class="page-ellipsis">…</span>@endif
-                        @if ($lastPage > 1)
-                            @foreach (range($startPage, max($startPage, $endPage)) as $page)
-                                @if ($page < $lastPage)<a class="{{ $transaksi->currentPage() === $page ? 'current' : '' }}" href="{{ $transaksi->url($page) }}">{{ $page }}</a>@endif
-                            @endforeach
-                        @endif
-                        @if ($endPage < $lastPage - 1)<span class="page-ellipsis">…</span>@endif
-                        @if ($lastPage > 1)<a class="{{ $transaksi->currentPage() === $lastPage ? 'current' : '' }}" href="{{ $transaksi->url($lastPage) }}">{{ $lastPage }}</a>@endif
-                        @if ($transaksi->hasMorePages())<a class="page-arrow" href="{{ $transaksi->nextPageUrl() }}" aria-label="Halaman berikutnya">›</a>@else<span class="page-arrow disabled" aria-hidden="true">›</span>@endif
-                    </nav>
-                </div>
+                <x-admin-pagination :paginator="$transaksi" label="transaksi" />
             </article>
 
             <aside class="transaksi-side-panels">
                 <article class="cucian-panel transaksi-summary-panel">
                     <h2>Ringkasan Transaksi</h2>
                     <div class="transaksi-summary-stats">
-                        <div class="transaksi-summary-stat"><span class="summary-stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg></span><div><small>Total Transaksi</small><strong>{{ number_format($totalTransaksi, 0, ',', '.') }} Transaksi</strong></div></div>
-                        <div class="transaksi-summary-stat"><span class="summary-stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18m-13 5h4"/></svg></span><div><small>Total Pendapatan</small><strong>Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</strong></div></div>
-                        <div class="transaksi-summary-stat"><span class="summary-stat-icon orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 2 5-7"/><path d="M15 6h3v3"/></svg></span><div><small>Rata-rata per Transaksi</small><strong>Rp {{ number_format($rataRata, 0, ',', '.') }}</strong></div></div>
+                        <div class="transaksi-summary-stat"><span class="summary-stat-icon blue"><x-icons.ui name="calendar-days" variant="solid" /></span><div><small>Total Transaksi</small><strong>{{ number_format($totalTransaksi, 0, ',', '.') }} Transaksi</strong></div></div>
+                        <div class="transaksi-summary-stat"><span class="summary-stat-icon green"><x-icons.ui name="wallet" variant="solid" /></span><div><small>Total Pendapatan</small><strong>Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</strong></div></div>
+                        <div class="transaksi-summary-stat"><span class="summary-stat-icon orange"><x-icons.ui name="chart-bar" variant="solid" /></span><div><small>Rata-rata per Transaksi</small><strong>Rp {{ number_format($rataRata, 0, ',', '.') }}</strong></div></div>
                     </div>
                     <div class="transaksi-status-mini">
                         <h3>Rekap Status</h3>
@@ -143,12 +129,12 @@
                     <div class="transaksi-activity-list">
                         @forelse ($aktivitas as $item)
                             <div class="transaksi-activity-item">
-                                <span class="activity-icon note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/></svg></span>
+                                <span class="activity-icon note-icon"><x-icons.ui name="document-text" variant="solid" /></span>
                                 <div><strong>Nota dibuat</strong><small>{{ $item->no_nota }} · {{ $item->pelanggan?->nama_pelanggan ?? 'Pelanggan dihapus' }}</small></div>
-                                <time datetime="{{ $item->created_at?->toIso8601String() }}">{{ $item->created_at?->diffForHumans(short: true) ?? '—' }}</time>
+                                <time datetime="{{ $item->created_at?->toIso8601String() }}">{{ \App\Support\LaundryDateFormatter::format($item->created_at, true) }}</time>
                             </div>
                         @empty
-                            <p class="cucian-activity-empty">Belum ada nota transaksi.</p>
+                            <p class="cucian-activity-empty">Tidak ada aktivitas yang tercatat pada {{ $namaBulan[$bulan] }} {{ $tahun }}.</p>
                         @endforelse
                     </div>
                 </article>

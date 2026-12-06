@@ -32,12 +32,12 @@
                 <label for="reset-password">Password Baru</label>
                 <div class="admin-login-field-wrap">
                     <span class="admin-login-field-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/></svg>
+                        <x-icons.ui name="lock-closed" variant="solid" />
                     </span>
                     <input id="reset-password" name="password" type="password" placeholder="Masukkan password baru" autocomplete="new-password" required autofocus passwordrules="{{ \Illuminate\Validation\Rules\Password::default()->toPasswordRulesString() }}" aria-describedby="reset-password-error reset-password-rules">
                     <button class="password-toggle" type="button" aria-label="Tampilkan password baru" aria-pressed="false" data-reset-password-toggle="reset-password">
-                        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a16.4 16.4 0 0 1-3.2 4.1M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3.3-.5"/></svg>
+                        <x-icons.ui name="eye" variant="outline" class="eye-open" />
+                        <x-icons.ui name="eye-slash" variant="outline" class="eye-closed" />
                     </button>
                 </div>
                 @error('password')
@@ -49,12 +49,12 @@
                 <label for="reset-password-confirmation">Konfirmasi Password</label>
                 <div class="admin-login-field-wrap">
                     <span class="admin-login-field-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/></svg>
+                        <x-icons.ui name="lock-closed" variant="solid" />
                     </span>
                     <input id="reset-password-confirmation" name="password_confirmation" type="password" placeholder="Masukkan kembali password baru" autocomplete="new-password" required aria-describedby="reset-password-confirmation-error">
                     <button class="password-toggle" type="button" aria-label="Tampilkan konfirmasi password" aria-pressed="false" data-reset-password-toggle="reset-password-confirmation">
-                        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a16.4 16.4 0 0 1-3.2 4.1M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3.3-.5"/></svg>
+                        <x-icons.ui name="eye" variant="outline" class="eye-open" />
+                        <x-icons.ui name="eye-slash" variant="outline" class="eye-closed" />
                     </button>
                 </div>
                 @error('password_confirmation')
@@ -63,7 +63,7 @@
             </div>
 
             <section class="admin-login-notice admin-reset-requirements" id="reset-password-rules" role="note" aria-labelledby="reset-rules-title">
-                <span class="notice-icon" aria-hidden="true">i</span>
+                <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span>
                 <div class="admin-reset-rules-copy">
                     <strong id="reset-rules-title">Ketentuan Password:</strong>
                     <ul>
@@ -87,14 +87,14 @@
             </section>
 
             <button class="admin-login-submit admin-reset-submit" type="submit" data-test="reset-password-button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg>
+                <x-icons.ui name="arrow-path" variant="outline" />
                 Reset Password
             </button>
         </form>
 
         {{-- Intentional QA bug: this button routes to the public home page instead of admin login. --}}
         <a class="admin-login-back admin-reset-back" href="{{ route('home') }}" wire:navigate>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 18-6-6 6-6M8 12h12"/></svg>
+            <x-icons.ui name="arrow-left" variant="outline" />
             Kembali ke Login Admin
         </a>
     </div>

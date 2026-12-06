@@ -19,7 +19,7 @@
             </a>
 
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Buka navigasi">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <x-icons.ui name="bars-3" variant="outline" />
             </button>
 
             <nav class="primary-nav" id="primary-nav" aria-label="Navigasi utama">
@@ -30,7 +30,7 @@
             </nav>
 
             <a class="admin-button" href="{{ route('login') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+                <x-icons.ui name="lock-closed" variant="solid" />
                 Login Admin
             </a>
         </header>
@@ -61,7 +61,7 @@
                                     <div><dt>Nama Pelanggan</dt><dd>{{ $transaksi->pelanggan?->nama_pelanggan ?? '—' }}</dd></div>
                                     <div><dt>Layanan</dt><dd>{{ $namaLayanan !== '' ? $namaLayanan : '—' }}</dd></div>
                                     <div><dt>Tanggal Masuk</dt><dd>{{ \App\Support\LaundryDateFormatter::format($transaksi->tanggal_masuk) }}</dd></div>
-                                    <div><dt>Estimasi Selesai</dt><dd>{{ \App\Support\LaundryDateFormatter::format($transaksi->estimasi_selesai, true) }}</dd></div>
+                                    <div><dt>Estimasi Selesai</dt><dd>{{ \App\Support\LaundryDateFormatter::format($transaksi->estimasi_selesai) }}</dd></div>
                                     <div><dt>Status saat ini</dt><dd class="tracking-current-status">{{ $statusLabel }}</dd></div>
                                 </dl>
 
@@ -83,12 +83,12 @@
                             </div>
                         @elseif ($tokenTracking !== '')
                             <div class="tracking-empty-result tracking-not-found">
-                                <span class="tracking-empty-icon" aria-hidden="true">!</span>
+                                <span class="tracking-empty-icon tracking-empty-icon--error" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span>
                                 <div><strong>Token tracking tidak ditemukan</strong><p>Pastikan token tracking yang dimasukkan sudah benar.</p></div>
                             </div>
                         @else
                             <div class="tracking-empty-result">
-                                <span class="tracking-empty-icon" aria-hidden="true">i</span>
+                                <span class="tracking-empty-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span>
                                 <div><strong>Detail cucian akan tampil di sini</strong><p>Masukkan token tracking untuk melihat ringkasan transaksi dan progres cucian.</p></div>
                             </div>
                         @endif
@@ -102,12 +102,17 @@
                         <form class="tracking-search-form" action="{{ route('tracking') }}" method="GET">
                             <label class="sr-only" for="tracking-token">Token tracking</label>
                             <div class="input-wrap">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h6l5 5v13H8z"/><path d="M14 3v5h5M11 13h5M11 17h5"/></svg>
+                                <x-icons.ui name="document-text" variant="outline" />
                                 <input id="tracking-token" name="token_tracking" type="text" value="{{ $tokenTracking }}" placeholder="Masukkan token tracking" autocomplete="off" maxlength="20" aria-describedby="tracking-token-error" @if ($tokenValidationError) aria-invalid="true" @endif>
+                                @if ($tokenTracking !== '')
+                                    <a class="tracking-token-clear" href="{{ route('tracking') }}" aria-label="Hapus token dan mulai pencarian baru" title="Hapus token">
+                                        <x-icons.ui name="x-mark" variant="outline" />
+                                    </a>
+                                @endif
                             </div>
                             <p class="form-error tracking-token-error" id="tracking-token-error" role="alert" @if (! $tokenValidationError) hidden @endif>{{ $tokenValidationError }}</p>
                             <button class="check-button" type="submit">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                                <x-icons.ui name="magnifying-glass" variant="outline" />
                                 Cek Status
                             </button>
                         </form>

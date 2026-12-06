@@ -34,7 +34,12 @@ class SegmentasiController extends Controller
             $query->whereBetween('tanggal_masuk', [$batas60Hari, $akhirHariIni]);
         })->count();
         $pelangganPotensial = max(0, $pelangganAktif60Hari - $pelangganLoyal);
-        $pelangganKurangAktif = max(0, $jumlahPelanggan - $pelangganAktif60Hari);
+        $pelangganKurangAktif = Pelanggan::query()
+            ->whereHas('transaksi')
+            ->whereDoesntHave('transaksi', function (Builder $transactionQuery) use ($batas60Hari, $akhirHariIni) {
+                $transactionQuery->whereBetween('tanggal_masuk', [$batas60Hari, $akhirHariIni]);
+            })
+            ->count();
 
         $query = Pelanggan::query()
             ->withCount('transaksi as jumlah_transaksi')
@@ -74,9 +79,10 @@ class SegmentasiController extends Controller
                     });
             });
         } elseif ($segmen === 'kurang-aktif') {
-            $query->whereDoesntHave('transaksi', function (Builder $transactionQuery) use ($batas60Hari, $akhirHariIni) {
-                $transactionQuery->whereBetween('tanggal_masuk', [$batas60Hari, $akhirHariIni]);
-            });
+            $query->whereHas('transaksi')
+                ->whereDoesntHave('transaksi', function (Builder $transactionQuery) use ($batas60Hari, $akhirHariIni) {
+                    $transactionQuery->whereBetween('tanggal_masuk', [$batas60Hari, $akhirHariIni]);
+                });
         }
 
         $pelanggan = $query->orderByDesc('transaksi_terakhir')

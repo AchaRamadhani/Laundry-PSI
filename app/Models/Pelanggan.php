@@ -14,6 +14,11 @@ class Pelanggan extends Model
         'no_telp',
     ];
 
+    public function getKodePelangganAttribute(): string
+    {
+        return 'PLG-GL-'.str_pad((string) $this->getKey(), 3, '0', STR_PAD_LEFT);
+    }
+
     /**
      * @return HasMany<Transaksi, $this>
      */

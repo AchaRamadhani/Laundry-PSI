@@ -2,7 +2,7 @@
     <div class="pelanggan-page pelanggan-activity-page">
         <section class="pelanggan-heading pelanggan-form-heading">
             <div><h1>Aktivitas Pelanggan</h1><p>Riwayat transaksi terbaru dari seluruh pelanggan.</p></div>
-            <a class="pelanggan-secondary-button" href="{{ route('pelanggan.index') }}">← Kembali ke Pelanggan</a>
+            <a class="pelanggan-secondary-button" href="{{ route('pelanggan.index') }}"><x-icons.ui name="arrow-left" variant="outline" />Kembali ke Pelanggan</a>
         </section>
         <article class="cucian-panel pelanggan-full-activity-card">
             <h2>Aktivitas Laundry</h2>
@@ -18,7 +18,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="status-history-pagination">{{ $aktivitas->links() }}</div>
+            <x-admin-pagination :paginator="$aktivitas" label="aktivitas pelanggan" />
         </article>
     </div>
 </x-layouts::app>

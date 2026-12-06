@@ -19,7 +19,7 @@
             </a>
 
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Buka navigasi">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <x-icons.ui name="bars-3" variant="outline" />
             </button>
 
             <nav class="primary-nav" id="primary-nav" aria-label="Navigasi utama">
@@ -30,7 +30,7 @@
             </nav>
 
             <a class="admin-button" href="{{ route('login') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+                <x-icons.ui name="lock-closed" variant="solid" />
                 Login Admin
             </a>
         </header>
@@ -53,7 +53,7 @@
 
                         <div class="contact-admin-details">
                             <div class="contact-admin-detail-row">
-                                <span class="contact-admin-detail-icon profile-detail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg></span>
+                                <span class="contact-admin-detail-icon profile-detail-icon" aria-hidden="true"><x-icons.ui name="user-circle" variant="solid" /></span>
                                 <span><strong>Admin G'Laundry</strong><small>Customer Service</small></span>
                             </div>
                             <a class="contact-admin-detail-row" href="{{ $customerWhatsappUrl }}" target="_blank" rel="noopener noreferrer">
@@ -113,7 +113,7 @@
                 <div class="contact-faq-grid">
                     @foreach ($faqs as $faq)
                         <details class="contact-faq-item">
-                            <summary><span class="contact-faq-question-icon" aria-hidden="true">?</span><span>{{ $faq['question'] }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                            <summary><span class="contact-faq-question-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span><span>{{ $faq['question'] }}</span><x-icons.ui name="chevron-down" variant="outline" /></summary>
                             <p>{{ $faq['answer'] }}</p>
                         </details>
                     @endforeach

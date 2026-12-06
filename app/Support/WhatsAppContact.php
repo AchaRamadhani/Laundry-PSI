@@ -6,7 +6,7 @@ use App\Models\LaundrySetting;
 
 class WhatsAppContact
 {
-    private const DEFAULT_ADMIN_NUMBER = '0812 4291 0340';
+    private const DEFAULT_ADMIN_NUMBER = '0831 8075 8774';
 
     /**
      * @return array{
@@ -33,7 +33,7 @@ class WhatsAppContact
 
         if ($digits === '') {
             $display = self::DEFAULT_ADMIN_NUMBER;
-            $digits = '6281242910340';
+            $digits = '6283180758774';
         }
 
         $whatsappUrl = 'https://web.whatsapp.com/send?phone='.$digits;

@@ -9,7 +9,7 @@
     <div class="paket-page paket-detail-page">
         <section class="paket-heading paket-form-heading">
             <div><h1>Detail Paket Laundry</h1><p>Informasi paket dan penggunaannya dalam transaksi.</p></div>
-            <div class="paket-detail-actions"><a class="paket-secondary-button" href="{{ route('paket-laundry.index') }}">← Kembali</a><a class="paket-add-button" href="{{ route('paket-laundry.edit', $paket) }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l11.6-11.6-4-4L4 16Z"/></svg>Edit Paket</a></div>
+            <div class="paket-detail-actions"><a class="paket-secondary-button" href="{{ route('paket-laundry.index') }}"><x-icons.ui name="arrow-left" variant="outline" />Kembali</a><a class="paket-add-button" href="{{ route('paket-laundry.edit', $paket) }}"><x-icons.ui name="pencil" variant="outline" />Edit Paket</a></div>
         </section>
 
         <div class="paket-detail-grid">

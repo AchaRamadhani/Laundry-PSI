@@ -18,7 +18,7 @@
             </a>
 
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Buka navigasi">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <x-icons.ui name="bars-3" variant="outline" />
             </button>
 
             <nav class="primary-nav" id="primary-nav" aria-label="Navigasi utama">
@@ -29,7 +29,7 @@
             </nav>
 
             <a class="admin-button" href="{{ route('login') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+                <x-icons.ui name="lock-closed" variant="solid" />
                 Login Admin
             </a>
         </header>
@@ -60,13 +60,13 @@
                 <div class="home-guide-grid">
                     <article class="home-guide-step">
                         <span class="home-guide-number">1</span>
-                        <span class="home-guide-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 7h22a3 3 0 0 1 3 3v31H10V10a3 3 0 0 1 3-3Z"/><path d="M18 7V4h12v3M17 18h14M17 25h14M17 32h9"/></svg></span>
+                        <span class="home-guide-icon" aria-hidden="true"><x-icons.ui name="clipboard-document-list" variant="solid" /></span>
                         <h3>Serahkan Cucian</h3>
                         <p>Pilih layanan dan serahkan cucian kepada admin untuk diinput datanya.</p>
                     </article>
                     <article class="home-guide-step">
                         <span class="home-guide-number">2</span>
-                        <span class="home-guide-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="8" width="32" height="25" rx="3"/><path d="M15 41h12m-6-8v8"/><circle cx="19" cy="20" r="6"/><path d="m23.5 24.5 4 4"/></svg></span>
+                        <span class="home-guide-icon" aria-hidden="true"><x-icons.ui name="document-text" variant="solid" /></span>
                         <h3>Simpan Nota Digital</h3>
                         <p>Nota diberikan admin melalui WhatsApp Anda yang juga berisi token tracking yang dapat digunakan untuk melihat perkembangan cucian Anda.</p>
                     </article>
@@ -78,7 +78,7 @@
                     </article>
                     <article class="home-guide-step">
                         <span class="home-guide-number">4</span>
-                        <span class="home-guide-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 15h28l-3 28H13zM17 15V9a7 7 0 0 1 14 0v6"/><path d="m19 29 4 4 8-9"/></svg></span>
+                        <span class="home-guide-icon" aria-hidden="true"><x-icons.ui name="shopping-bag" variant="solid" /></span>
                         <h3>Ambil Cucian</h3>
                         <p>Datang ke laundry saat WhatsApp Anda menerima notifikasi status cucian sudah selesai.</p>
                     </article>

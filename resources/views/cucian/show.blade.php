@@ -8,8 +8,8 @@
         <section class="cucian-heading form-heading">
             <div><h1>Detail Data Cucian</h1><p>Informasi transaksi {{ $cucian->no_nota }}.</p></div>
             <div class="cucian-detail-actions">
-                <a class="cucian-secondary-button" href="{{ route('cucian.index') }}">← Kembali</a>
-                <a class="cucian-add-button" href="{{ route('cucian.edit', $cucian) }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l11.6-11.6-4-4L4 16Z"/></svg>Ubah Data</a>
+                <a class="cucian-secondary-button" href="{{ route('cucian.index') }}"><x-icons.ui name="arrow-left" variant="outline" />Kembali</a>
+                <a class="cucian-add-button" href="{{ route('cucian.edit', $cucian) }}"><x-icons.ui name="pencil" variant="outline" />Ubah Data</a>
             </div>
         </section>
 
@@ -20,8 +20,8 @@
                     <div><small>Nama Pelanggan</small><strong>{{ $cucian->pelanggan?->nama_pelanggan ?? 'Pelanggan dihapus' }}</strong></div>
                     <div><small>Nomor Telepon</small><strong>{{ $cucian->pelanggan?->no_telp ?? '—' }}</strong></div>
                     <div><small>Token Tracking</small><strong class="tracking-token-value">{{ $cucian->tracking_token }}</strong></div>
-                    <div><small>Tanggal Masuk</small><strong>{{ \App\Support\LaundryDateFormatter::format($cucian->tanggal_masuk) }}</strong></div>
-                    <div><small>Estimasi Selesai</small><strong>{{ \App\Support\LaundryDateFormatter::format($cucian->estimasi_selesai, true) }}</strong></div>
+                    <div><small>Tanggal Masuk</small><strong>{{ \App\Support\LaundryDateFormatter::formatDateTime($cucian->tanggal_masuk, $cucian->created_at) }}</strong></div>
+                    <div><small>Estimasi Selesai</small><strong>{{ \App\Support\LaundryDateFormatter::format($cucian->estimasi_selesai) }}</strong></div>
                     <div><small>Status Pembayaran</small><strong>{{ $cucian->status_pembayaran_label }}</strong></div>
                     <div><small>Metode Pembayaran</small><strong>{{ $cucian->metode_pembayaran_label }}</strong></div>
                 </div>

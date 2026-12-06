@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pelanggan;
 use App\Models\Transaksi;
 use App\Support\LaundryOptions;
+use App\Support\LaundryPeriod;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,20 +41,29 @@ class PelangganController extends Controller
             ->whereBetween('tanggal_masuk', [$awalBulan->toDateString(), $akhirBulan->toDateString()])
             ->distinct()
             ->count('pelanggan_id');
-        $pelangganBaru = Pelanggan::query()->whereBetween('created_at', [
-            $awalBulan->copy()->startOfDay(), $akhirBulan->copy()->endOfDay(),
-        ])->count();
+        $transaksiPertama = DB::table('transaksi')
+            ->select('pelanggan_id')
+            ->selectRaw('MIN(tanggal_masuk) as tanggal_pertama')
+            ->groupBy('pelanggan_id');
+        $pelangganBaru = DB::query()
+            ->fromSub($transaksiPertama, 'transaksi_pertama')
+            ->whereBetween('tanggal_pertama', [$awalBulan->toDateString(), $akhirBulan->toDateString()])
+            ->count();
+        $pelangganBertransaksiSampaiAkhir = DB::query()
+            ->fromSub($transaksiPertama, 'transaksi_pertama')
+            ->where('tanggal_pertama', '<=', $akhirBulan->toDateString())
+            ->count();
         $cucianBerjalan = Transaksi::query()
             ->whereBetween('tanggal_masuk', [$awalBulan->toDateString(), $akhirBulan->toDateString()])
-            ->whereNotIn(DB::raw('LOWER(status_cucian)'), ['selesai', 'diambil'])
+            ->whereNotIn(DB::raw('LOWER(TRIM(status_cucian))'), ['selesai', 'diambil'])
             ->count();
-        $belumBertransaksi = Pelanggan::query()->doesntHave('transaksi')->count();
-        $pernahBertransaksi = max(0, $totalPelanggan - $belumBertransaksi - $pelangganBulanIni);
+        $belumBertransaksi = max(0, $totalPelanggan - $pelangganBertransaksiSampaiAkhir);
+        $pernahBertransaksi = max(0, $pelangganBertransaksiSampaiAkhir - $pelangganBulanIni);
 
         $statusRingkasan = collect([
-            ['label' => 'Aktif bulan ini', 'jumlah' => $pelangganBulanIni, 'warna' => '#378bf4'],
-            ['label' => 'Pernah bertransaksi', 'jumlah' => $pernahBertransaksi, 'warna' => '#36b86c'],
-            ['label' => 'Belum bertransaksi', 'jumlah' => $belumBertransaksi, 'warna' => '#ff9b28'],
+            ['label' => 'Aktif '.$namaBulan[$bulan], 'jumlah' => $pelangganBulanIni, 'warna' => '#378bf4'],
+            ['label' => 'Pernah sebelumnya', 'jumlah' => $pernahBertransaksi, 'warna' => '#36b86c'],
+            ['label' => 'Belum bertransaksi hingga '.$namaBulan[$bulan], 'jumlah' => $belumBertransaksi, 'warna' => '#ff9b28'],
         ])->map(fn ($item) => (object) $item);
         $jumlahSegment = $statusRingkasan->sum('jumlah');
         $sudut = 0;
@@ -68,7 +78,7 @@ class PelangganController extends Controller
             ->withCount(['transaksi as jumlah_transaksi' => $filterTransaksi])
             ->withCount(['transaksi as cucian_berjalan' => function (Builder $transactionQuery) use ($filterTransaksi) {
                 $filterTransaksi($transactionQuery);
-                $transactionQuery->whereNotIn(DB::raw('LOWER(status_cucian)'), ['selesai', 'diambil']);
+                $transactionQuery->whereNotIn(DB::raw('LOWER(TRIM(status_cucian))'), ['selesai', 'diambil']);
             }])
             ->withMax(['transaksi as transaksi_terakhir' => $filterTransaksi], 'tanggal_masuk');
 
@@ -83,7 +93,7 @@ class PelangganController extends Controller
             ->orderBy('nama_pelanggan')
             ->paginate(10)
             ->withQueryString();
-        $aktivitas = $this->aktivitasTerbaru();
+        $aktivitas = $this->aktivitasTerbaru($awalBulan, $akhirBulan);
 
         return view('pelanggan.index', compact(
             'pelanggan', 'totalPelanggan', 'pelangganBulanIni', 'pelangganBaru',
@@ -170,35 +180,20 @@ class PelangganController extends Controller
      */
     private function periode(Request $request): array
     {
-        $input = (string) $request->query('periode', '');
-        if (preg_match('/^(\d{4})-(\d{2})$/', $input, $matches)) {
-            $tahun = (int) $matches[1];
-            $bulan = (int) $matches[2];
-        } else {
-            $bulan = (int) $request->query('bulan', now()->month);
-            $tahun = (int) $request->query('tahun', now()->year);
-        }
-
-        $bulan = $bulan >= 1 && $bulan <= 12 ? $bulan : now()->month;
-        $tahun = $tahun >= 2000 && $tahun <= 2100 ? $tahun : now()->year;
-        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth();
-        $akhirBulan = $awalBulan->copy()->endOfMonth();
-        $namaBulan = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-        ];
-
-        return [$bulan, $tahun, $awalBulan, $akhirBulan, $namaBulan];
+        return LaundryPeriod::resolve($request);
     }
 
     /**
      * @return EloquentCollection<int, Transaksi>
      */
-    private function aktivitasTerbaru(): EloquentCollection
+    private function aktivitasTerbaru(Carbon $awalBulan, Carbon $akhirBulan): EloquentCollection
     {
         return Transaksi::query()
             ->with('pelanggan')
+            ->whereBetween('created_at', [
+                $awalBulan->copy()->startOfDay(),
+                $akhirBulan->copy()->endOfDay(),
+            ])
             ->orderByDesc('created_at')
             ->limit(5)
             ->get()

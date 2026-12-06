@@ -15,9 +15,9 @@
         'dikeringkan' => '#0e8b91', 'disetrika' => '#c56810', 'selesai' => '#16834f',
         'diambil' => '#16834f', default => '#667085',
     };
-    $tanggalMasuk = \App\Support\LaundryDateFormatter::format($transaksi->tanggal_masuk, true);
+    $tanggalMasuk = \App\Support\LaundryDateFormatter::formatDateTime($transaksi->tanggal_masuk, $transaksi->created_at);
     $estimasiSelesai = $transaksi->estimasi_selesai
-        ? \App\Support\LaundryDateFormatter::format($transaksi->estimasi_selesai, true)
+        ? \App\Support\LaundryDateFormatter::format($transaksi->estimasi_selesai)
         : 'Belum ditentukan';
 @endphp
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="{{ $canvasHeight }}" viewBox="0 0 760 {{ $canvasHeight }}" role="img" aria-labelledby="title desc">

@@ -2,7 +2,7 @@
     <div class="update-status-page status-history-page">
         <section class="update-status-heading history-page-heading">
             <div><h1>Riwayat Status Cucian</h1><p>Catatan semua perubahan status yang tersimpan di sistem.</p></div>
-            <a class="history-back-button" href="{{ route('update-status.index') }}">← Kembali ke Update Status</a>
+            <a class="history-back-button" href="{{ route('update-status.index') }}"><x-icons.ui name="arrow-left" variant="outline" />Kembali ke Update Status</a>
         </section>
 
         <article class="cucian-panel full-status-history-panel">
@@ -32,7 +32,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="status-history-pagination">{{ $riwayat->links() }}</div>
+            <x-admin-pagination :paginator="$riwayat" label="perubahan status" />
         </article>
     </div>
 </x-layouts::app>

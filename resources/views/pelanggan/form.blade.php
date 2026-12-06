@@ -4,7 +4,7 @@
             <header class="pelanggan-form-dialog-header">
                 <h1 id="pelanggan-form-title">Ubah Data Pelanggan</h1>
                 <a class="pelanggan-form-close" href="{{ route('pelanggan.index') }}" aria-label="Tutup form pelanggan">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                    <x-icons.ui name="x-mark" variant="outline" />
                 </a>
             </header>
 
@@ -22,7 +22,7 @@
                 <div class="pelanggan-form-body">
                     <label class="pelanggan-field pelanggan-id-field">
                         <span>ID Pelanggan</span>
-                        <input type="text" value="{{ 'PLG-GL-' . str_pad((string) $pelanggan->id, 3, '0', STR_PAD_LEFT) }}" disabled>
+                        <input type="text" value="{{ $pelanggan->kode_pelanggan }}" disabled>
                         <small>ID pelanggan tidak dapat diubah.</small>
                     </label>
 
@@ -43,7 +43,7 @@
                     <div class="pelanggan-form-actions">
                         <a class="pelanggan-form-cancel" href="{{ route('pelanggan.index') }}">Batal</a>
                         <button class="pelanggan-add-button pelanggan-form-submit" type="submit">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2zM7 3v6h10V3M7 21v-8h10v8"/></svg>
+                            <x-icons.ui name="check-circle" variant="solid" />
                             Simpan Perubahan
                         </button>
                     </div>

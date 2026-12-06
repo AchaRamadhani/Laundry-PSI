@@ -34,9 +34,9 @@
                     <div class="settings-account-info">
                         <h3>Informasi Akun</h3>
                         <label for="settings-username">Username</label>
-                        <div class="settings-readonly-field"><span aria-hidden="true">♙</span><input id="settings-username" value="{{ $admin->username }}" readonly></div>
+                        <div class="settings-readonly-field"><span aria-hidden="true"><x-icons.ui name="user" variant="outline" /></span><input id="settings-username" value="{{ $admin->username }}" readonly></div>
                         <label for="settings-email">Email</label>
-                        <div class="settings-readonly-field"><span aria-hidden="true">✉</span><input id="settings-email" value="{{ $admin->email }}" readonly></div>
+                        <div class="settings-readonly-field"><span aria-hidden="true"><x-icons.ui name="envelope" variant="outline" /></span><input id="settings-email" value="{{ $admin->email }}" readonly></div>
                     </div>
                 </section>
 
@@ -60,19 +60,19 @@
                             <div class="settings-hours-row settings-hours-schedule">
                                 <label class="settings-hour-field">
                                     <span>Jam Buka</span>
-                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="opening_time" value="{{ old('opening_time', substr($settings->opening_time ?: '07:00', 0, 5)) }}" placeholder="07:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="opening_time" value="{{ old('opening_time', substr($settings->opening_time ?: '07:00', 0, 5)) }}" placeholder="07:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><x-icons.ui name="clock" variant="outline" /></span>
                                 </label>
                                 <label class="settings-hour-field">
                                     <span>Mulai Istirahat</span>
-                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="break_start" value="{{ old('break_start', substr($settings->break_start ?: '12:00', 0, 5)) }}" placeholder="12:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="break_start" value="{{ old('break_start', substr($settings->break_start ?: '12:00', 0, 5)) }}" placeholder="12:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><x-icons.ui name="clock" variant="outline" /></span>
                                 </label>
                                 <label class="settings-hour-field">
                                     <span>Selesai Istirahat</span>
-                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="break_end" value="{{ old('break_end', substr($settings->break_end ?: '13:00', 0, 5)) }}" placeholder="13:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="break_end" value="{{ old('break_end', substr($settings->break_end ?: '13:00', 0, 5)) }}" placeholder="13:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><x-icons.ui name="clock" variant="outline" /></span>
                                 </label>
                                 <label class="settings-hour-field">
                                     <span>Jam Tutup</span>
-                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="closing_time" value="{{ old('closing_time', substr($settings->closing_time ?: '21:00', 0, 5)) }}" placeholder="21:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="closing_time" value="{{ old('closing_time', substr($settings->closing_time ?: '21:00', 0, 5)) }}" placeholder="21:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><x-icons.ui name="clock" variant="outline" /></span>
                                 </label>
                             </div>
                         </div>
@@ -89,7 +89,7 @@
                 <section class="settings-panel settings-preferences" aria-labelledby="settings-preferences-title">
                     <h2 id="settings-preferences-title">Preferensi Sistem</h2>
                     <label class="settings-preference-row">
-                        <span class="settings-preference-icon settings-calendar-icon" aria-hidden="true">▣</span>
+                        <span class="settings-preference-icon settings-calendar-icon" aria-hidden="true"><x-icons.ui name="calendar-days" variant="outline" /></span>
                         <span class="settings-preference-copy"><strong>Format Tanggal</strong><small>Indonesia/British, ISO 8601, atau Amerika</small></span>
                         <select class="settings-date-select" name="date_format">
                             @foreach (\App\Support\LaundryDateFormatter::availableFormats() as $format => $label)
@@ -99,7 +99,7 @@
                     </label>
                     <input type="hidden" name="confirm_logout" value="0">
                     <label class="settings-preference-row">
-                        <span class="settings-preference-icon settings-shield-icon" aria-hidden="true">⬡</span>
+                        <span class="settings-preference-icon settings-shield-icon" aria-hidden="true"><x-icons.ui name="shield-check" variant="outline" /></span>
                         <span class="settings-preference-copy"><strong>Tampilkan Konfirmasi Logout</strong><small>Tampilkan dialog konfirmasi saat logout</small></span>
                         <span class="settings-switch"><input type="checkbox" name="confirm_logout" value="1" @checked(old('confirm_logout', $settings->confirm_logout ?? true))><i></i></span>
                     </label>
@@ -111,21 +111,21 @@
                     <small>Kosongkan jika tidak ingin mengubah password</small>
                     <label class="settings-field settings-password-field">
                         <span>Password Saat Ini <em>(wajib jika password baru diisi)</em></span>
-                        <div class="settings-password-wrap"><input name="current_password" type="password" autocomplete="current-password" placeholder="Masukkan password saat ini"><button type="button" data-toggle-password aria-label="Tampilkan password">◉</button></div>
+                        <div class="settings-password-wrap"><input name="current_password" type="password" autocomplete="current-password" placeholder="Masukkan password saat ini"><button type="button" data-toggle-password aria-label="Tampilkan password"><x-icons.ui name="eye" variant="outline" /><x-icons.ui name="eye-slash" variant="outline" hidden /></button></div>
                     </label>
                     <label class="settings-field settings-password-field">
                         <span>Password Baru</span>
-                        <div class="settings-password-wrap"><input name="new_password" type="password" autocomplete="new-password" placeholder="Masukkan password baru"><button type="button" data-toggle-password aria-label="Tampilkan password">◉</button></div>
+                        <div class="settings-password-wrap"><input name="new_password" type="password" autocomplete="new-password" placeholder="Masukkan password baru"><button type="button" data-toggle-password aria-label="Tampilkan password"><x-icons.ui name="eye" variant="outline" /><x-icons.ui name="eye-slash" variant="outline" hidden /></button></div>
                     </label>
                     <label class="settings-field settings-password-field">
                         <span>Konfirmasi Password</span>
-                        <div class="settings-password-wrap"><input name="new_password_confirmation" type="password" autocomplete="new-password" placeholder="Konfirmasi password baru"><button type="button" data-toggle-password aria-label="Tampilkan password">◉</button></div>
+                        <div class="settings-password-wrap"><input name="new_password_confirmation" type="password" autocomplete="new-password" placeholder="Konfirmasi password baru"><button type="button" data-toggle-password aria-label="Tampilkan password"><x-icons.ui name="eye" variant="outline" /><x-icons.ui name="eye-slash" variant="outline" hidden /></button></div>
                     </label>
                 </section>
             </div>
 
             <div class="settings-submit-row">
-                <button class="settings-save-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Simpan Perubahan</button>
+                <button class="settings-save-button" type="submit"><x-icons.ui name="check-circle" variant="solid" />Simpan Perubahan</button>
             </div>
         </form>
     </div>
@@ -136,6 +136,9 @@
                 button.addEventListener('click', () => {
                     const input = button.previousElementSibling;
                     input.type = input.type === 'password' ? 'text' : 'password';
+                    const [eyeOpen, eyeClosed] = button.querySelectorAll('svg');
+                    eyeOpen.hidden = input.type !== 'password';
+                    eyeClosed.hidden = input.type === 'password';
                     button.setAttribute('aria-label', input.type === 'password' ? 'Tampilkan password' : 'Sembunyikan password');
                 });
             });

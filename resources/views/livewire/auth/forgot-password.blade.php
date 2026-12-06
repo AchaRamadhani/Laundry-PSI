@@ -17,7 +17,7 @@
             <div class="admin-login-field-wrap">
                 <label class="sr-only" for="forgot-email">Email admin</label>
                 <span class="admin-login-field-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                    <x-icons.ui name="envelope" variant="solid" />
                 </span>
                 <input id="forgot-email" name="email" type="text" value="{{ old('email') }}" placeholder="Email admin" autocomplete="email" autofocus aria-describedby="forgot-email-error">
             </div>
@@ -26,18 +26,18 @@
             @enderror
 
             <button class="admin-login-submit admin-forgot-submit" type="submit" data-test="email-password-reset-link-button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z"/><path d="m10.1 13.9 5-5"/></svg>
+                <x-icons.ui name="paper-airplane" variant="solid" />
                 Kirim Link Reset Password
             </button>
         </form>
 
         <a class="admin-login-back admin-forgot-back" href="{{ route('home') }}" wire:navigate>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 18-6-6 6-6M8 12h12"/></svg>
+            <x-icons.ui name="arrow-left" variant="outline" />
             Kembali ke Login Admin
         </a>
 
         <section class="admin-login-notice admin-forgot-notice" role="note" aria-labelledby="forgot-info-title">
-            <span class="notice-icon" aria-hidden="true">i</span>
+            <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span>
             <div class="admin-forgot-info-copy">
                 <strong id="forgot-info-title">Informasi</strong>
                 <ul>

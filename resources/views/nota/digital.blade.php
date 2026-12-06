@@ -31,7 +31,7 @@
             'diambil' => '#16834f',
             default => '#667085',
         };
-        $tanggalMasuk = \App\Support\LaundryDateFormatter::format($transaksi->tanggal_masuk);
+        $tanggalMasuk = \App\Support\LaundryDateFormatter::formatDateTime($transaksi->tanggal_masuk, $transaksi->created_at);
     @endphp
 
     <main class="receipt-shell">
@@ -63,8 +63,8 @@
                 <dl>
                     <div><dt>Nama</dt><dd>{{ $transaksi->pelanggan?->nama_pelanggan ?? 'Pelanggan' }}</dd></div>
                     <div><dt>Nomor telepon</dt><dd>{{ $transaksi->pelanggan?->no_telp ?? '—' }}</dd></div>
-                    <div><dt>Tanggal masuk</dt><dd>{{ $tanggalMasuk }}{{ $transaksi->created_at ? ' · ' . $transaksi->created_at->format('H.i') : '' }}</dd></div>
-                    <div><dt>Estimasi selesai</dt><dd>{{ \App\Support\LaundryDateFormatter::format($transaksi->estimasi_selesai, true) }}</dd></div>
+                    <div><dt>Tanggal masuk</dt><dd>{{ $tanggalMasuk }}</dd></div>
+                    <div><dt>Estimasi selesai</dt><dd>{{ \App\Support\LaundryDateFormatter::format($transaksi->estimasi_selesai) }}</dd></div>
                 </dl>
             </section>
 

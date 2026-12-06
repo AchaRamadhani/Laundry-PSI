@@ -63,8 +63,8 @@
                     <td>{{ $item->pelanggan?->nama_pelanggan ?? 'Pelanggan dihapus' }}<br>{{ $item->pelanggan?->no_telp }}</td>
                     <td>{{ $layanan ?: '—' }}</td>
                     <td>{{ number_format((float) $jumlah, 2, ',', '.') }}</td>
-                    <td>{{ \App\Support\LaundryDateFormatter::format($item->tanggal_masuk) }}</td>
-                    <td>{{ \App\Support\LaundryDateFormatter::format($item->estimasi_selesai, true) }}</td>
+                    <td>{{ \App\Support\LaundryDateFormatter::formatDateTime($item->tanggal_masuk, $item->created_at) }}</td>
+                    <td>{{ \App\Support\LaundryDateFormatter::format($item->estimasi_selesai) }}</td>
                     <td>{{ $statusText }}</td>
                     <td>Rp {{ number_format((float) $item->total_harga, 0, ',', '.') }}</td>
                 </tr>

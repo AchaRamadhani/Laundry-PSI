@@ -13,35 +13,35 @@
 
             <nav class="admin-nav" aria-label="Navigasi admin">
                 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg>
+                    <x-icons.ui name="home" variant="solid" />
                     <span>Dashboard</span>
                 </a>
                 <a href="{{ route('cucian.index') }}" class="{{ request()->routeIs('cucian.*') ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="1.5"/><path d="M9 5V3h6v2M8 10h8M8 14h8M8 18h5"/></svg>
+                    <x-icons.ui name="clipboard-document-list" variant="solid" />
                     <span>Data Cucian</span>
                 </a>
                 <a href="{{ route('transaksi.index') }}" class="{{ request()->routeIs('transaksi.*') ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+                    <x-icons.ui name="shopping-cart" variant="solid" />
                     <span>Transaksi</span>
                 </a>
                 <a href="{{ route('update-status.index') }}" class="{{ request()->routeIs('update-status.*') ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/></svg>
+                    <x-icons.ui name="arrow-path" variant="outline" />
                     <span>Update Status</span>
                 </a>
                 <a href="{{ route('pelanggan.index') }}" class="{{ request()->routeIs('pelanggan.*') ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <x-icons.ui name="users" variant="solid" />
                     <span>Pelanggan</span>
                 </a>
                 <a href="{{ route('paket-laundry.index') }}" class="{{ request()->routeIs('paket-laundry.*') ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.5 7.7 8.5 4.6 8.5-4.6M12 21v-8.7"/></svg>
+                    <x-icons.ui name="cube" variant="solid" />
                     <span>Paket Laundry</span>
                 </a>
                 <a href="{{ route('segmentasi.index') }}" class="{{ request()->routeIs('segmentasi.*') ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3a9 9 0 1 0 10 10H11V3Z"/><path d="M14 3.3V10h6.7A9 9 0 0 0 14 3.3Z"/></svg>
+                    <x-icons.ui name="chart-pie" variant="solid" />
                     <span>Segmentasi</span>
                 </a>
                 <a href="{{ route('settings.index') }}" class="{{ request()->routeIs('settings.*') ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19.4 13 .1-2 2-1.5-2-3.5-2.4 1a8 8 0 0 0-1.7-1L15 3H9l-.4 3a8 8 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5v2l-2 1.5 2 3.5 2.4-1a8 8 0 0 0 1.7 1l.4 3h6l.4-3a8 8 0 0 0 1.7-1l2.4 1 2-3.5z"/><circle cx="12" cy="12" r="3.5"/></svg>
+                    <x-icons.ui name="cog-6-tooth" variant="solid" />
                     <span>Pengaturan</span>
                 </a>
             </nav>
@@ -50,7 +50,7 @@
                 <form method="POST" action="{{ route('logout') }}" id="adminLogoutForm">
                     @csrf
                     <button class="admin-logout" type="button" onclick="requestAdminLogout(this)">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                        <x-icons.ui name="arrow-right-end-on-rectangle" variant="outline" />
                         Logout
                     </button>
                 </form>
@@ -62,11 +62,11 @@
         <div class="admin-workspace">
             <header class="admin-header">
                 <button class="admin-menu-toggle" type="button" onclick="toggleLaundrySidebar()" aria-label="Buka menu admin" aria-expanded="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <x-icons.ui name="bars-3" variant="outline" />
                 </button>
 
                 <label class="admin-search">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+                    <x-icons.ui name="magnifying-glass" variant="outline" />
                     <input type="search" placeholder="Cari pelanggan, nota, atau layanan..." aria-label="Cari pelanggan, nota, atau layanan">
                 </label>
 
@@ -94,7 +94,7 @@
             </div>
             <div class="logout-confirm-divider logout-confirm-footer-divider"></div>
             <div class="logout-confirm-note">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s9-4.2 9-11V5l-9-3-9 3v6c0 6.8 9 11 9 11Z"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+                <x-icons.ui name="shield-check" variant="solid" />
                 <span>Pastikan perubahan yang diperlukan sudah disimpan sebelum Anda logout.</span>
             </div>
         </section>

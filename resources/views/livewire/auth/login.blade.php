@@ -21,7 +21,7 @@
             <div class="admin-login-field-wrap">
                 <label class="sr-only" for="login-username">Username</label>
                 <span class="admin-login-field-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 20c.6-3.4 3.8-6 8-6s7.4 2.6 8 6"/></svg>
+                    <x-icons.ui name="user-circle" variant="solid" />
                 </span>
                 <input
                     id="login-username"
@@ -42,7 +42,7 @@
             <div class="admin-login-field-wrap">
                 <label class="sr-only" for="login-password">Password</label>
                 <span class="admin-login-field-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/></svg>
+                    <x-icons.ui name="lock-closed" variant="solid" />
                 </span>
                 <input
                     id="login-password"
@@ -54,8 +54,8 @@
                     aria-describedby="login-password-error"
                 >
                 <button class="password-toggle" type="button" aria-label="Tampilkan password" aria-pressed="false" data-password-toggle>
-                    <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                    <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a16.4 16.4 0 0 1-3.2 4.1M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3.3-.5"/></svg>
+                    <x-icons.ui name="eye" variant="outline" class="eye-open" />
+                    <x-icons.ui name="eye-slash" variant="outline" class="eye-closed" />
                 </button>
             </div>
             @error('password')
@@ -74,18 +74,18 @@
             </div>
 
             <button class="admin-login-submit" type="submit" data-test="login-button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+                <x-icons.ui name="lock-closed" variant="solid" />
                 Login Admin
             </button>
         </form>
 
         <a class="admin-login-back" href="{{ route('home') }}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 18-6-6 6-6M8 12h12"/></svg>
+                <x-icons.ui name="arrow-left" variant="outline" />
             Kembali ke Beranda
         </a>
 
         <div class="admin-login-notice" role="note">
-            <span class="notice-icon" aria-hidden="true">i</span>
+            <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span>
             <p>Halaman ini hanya dapat diakses oleh admin/pemilik laundry.</p>
         </div>
     </div>

@@ -9,6 +9,7 @@ use App\Models\StatusLaundry;
 use App\Models\Transaksi;
 use App\Support\LaundryDateFormatter;
 use App\Support\LaundryOptions;
+use App\Support\LaundryPeriod;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -48,24 +49,7 @@ class CucianController extends Controller
 
     public function index(Request $request): View
     {
-        $periodeInput = (string) $request->query('periode', '');
-        if (preg_match('/^(\d{4})-(\d{2})$/', $periodeInput, $periodeMatch)) {
-            $tahun = (int) $periodeMatch[1];
-            $bulan = (int) $periodeMatch[2];
-        } else {
-            $bulan = (int) $request->query('bulan', now()->month);
-            $tahun = (int) $request->query('tahun', now()->year);
-        }
-        $bulan = $bulan >= 1 && $bulan <= 12 ? $bulan : now()->month;
-        $tahun = $tahun >= 2000 && $tahun <= 2100 ? $tahun : now()->year;
-        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth();
-        $akhirBulan = $awalBulan->copy()->endOfMonth();
-
-        $namaBulan = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-        ];
+        [$bulan, $tahun, $awalBulan, $akhirBulan, $namaBulan] = LaundryPeriod::resolve($request);
 
         $periode = Transaksi::query()->whereBetween('tanggal_masuk', [
             $awalBulan->toDateString(),
@@ -74,18 +58,18 @@ class CucianController extends Controller
 
         $totalCucian = (clone $periode)->count();
         $sedangDiproses = (clone $periode)
-            ->whereNotIn(DB::raw('LOWER(status_cucian)'), ['selesai', 'diambil'])
+            ->whereNotIn(DB::raw('LOWER(TRIM(status_cucian))'), ['selesai', 'diambil'])
             ->count();
         $totalSelesai = (clone $periode)
-            ->whereRaw('LOWER(status_cucian) = ?', ['selesai'])
+            ->whereRaw('LOWER(TRIM(status_cucian)) = ?', ['selesai'])
             ->count();
         $totalDiambil = (clone $periode)
-            ->whereRaw('LOWER(status_cucian) = ?', ['diambil'])
+            ->whereRaw('LOWER(TRIM(status_cucian)) = ?', ['diambil'])
             ->count();
 
         $statusRingkasan = (clone $periode)
-            ->selectRaw('LOWER(status_cucian) as status_key, COUNT(*) as jumlah')
-            ->groupBy(DB::raw('LOWER(status_cucian)'))
+            ->selectRaw('LOWER(TRIM(status_cucian)) as status_key, COUNT(*) as jumlah')
+            ->groupBy(DB::raw('LOWER(TRIM(status_cucian))'))
             ->orderBy('status_key')
             ->get()
             ->map(function (Transaksi $item) {
@@ -145,7 +129,7 @@ class CucianController extends Controller
                 'dikeringkan' => ['dikeringkan', 'pengeringan'],
                 default => [$status],
             };
-            $query->whereIn(DB::raw('LOWER(status_cucian)'), $statusAliases);
+            $query->whereIn(DB::raw('LOWER(TRIM(status_cucian))'), $statusAliases);
         }
 
         $paketId = $request->query('layanan');
@@ -168,7 +152,7 @@ class CucianController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $aktivitas = $this->aktivitasTerbaru();
+        $aktivitas = $this->aktivitasTerbaru($awalBulan, $akhirBulan);
 
         return view('cucian.index', compact(
             'bulan', 'tahun', 'namaBulan', 'cucian', 'search',
@@ -538,11 +522,15 @@ class CucianController extends Controller
     /**
      * @return Collection<int, \stdClass>
      */
-    private function aktivitasTerbaru(): Collection
+    private function aktivitasTerbaru(Carbon $awalBulan, Carbon $akhirBulan): Collection
     {
+        $awalPeriode = $awalBulan->copy()->startOfDay();
+        $akhirPeriode = $akhirBulan->copy()->endOfDay();
+
         $aktivitas = DB::table('status_laundry')
             ->join('transaksi', 'status_laundry.no_nota', '=', 'transaksi.no_nota')
             ->join('pelanggan', 'transaksi.pelanggan_id', '=', 'pelanggan.id')
+            ->whereBetween('status_laundry.waktu_status', [$awalPeriode, $akhirPeriode])
             ->select(
                 'status_laundry.status',
                 'status_laundry.catatan_status',
@@ -557,6 +545,7 @@ class CucianController extends Controller
         if ($aktivitas->isEmpty()) {
             return DB::table('transaksi')
                 ->join('pelanggan', 'transaksi.pelanggan_id', '=', 'pelanggan.id')
+                ->whereBetween('transaksi.created_at', [$awalPeriode, $akhirPeriode])
                 ->select(
                     'transaksi.status_cucian as status',
                     'transaksi.created_at as waktu_status',

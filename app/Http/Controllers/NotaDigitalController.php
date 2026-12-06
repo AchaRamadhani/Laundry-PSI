@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\LaundrySetting;
 use App\Models\Transaksi;
 use App\Support\TrackingToken;
+use App\Support\WhatsAppContact;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -62,6 +63,7 @@ class NotaDigitalController extends Controller
         $statusKey = strtolower(trim($transaksi->status_cucian));
         $statusLabel = self::STATUS_LABELS[$statusKey] ?? ucfirst($statusKey);
         $settings = LaundrySetting::query()->first();
+        $whatsappContact = WhatsAppContact::forAdmin($settings);
         $trackingToken = TrackingToken::forTransaction($transaksi);
         $catatanLines = $this->wrapNote($transaksi->catatan);
         $detailCount = max(1, $transaksi->detailTransaksi->count());
@@ -81,7 +83,7 @@ class NotaDigitalController extends Controller
             'trackingTokenLines' => str_split($trackingToken, 38),
             'catatanLines' => $catatanLines,
             'address' => $settings?->address,
-            'whatsappNumber' => $settings?->whatsapp_number,
+            'whatsappNumber' => $whatsappContact['whatsappDisplay'],
             'trackingUrl' => $trackingUrl,
             'trackingHomeUrl' => route('home'),
             'receiptImageUrl' => route('nota.digital.image', ['token' => $trackingToken]),

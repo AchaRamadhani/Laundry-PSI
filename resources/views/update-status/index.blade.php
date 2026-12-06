@@ -19,7 +19,7 @@
                 <h1>Update Status</h1>
                 <p class="update-status-lead">Perbarui tahapan proses cucian dan simpan riwayat perubahan status.</p>
                 <p class="update-status-caption">Perubahan status dilakukan di halaman ini agar riwayat proses cucian tercatat dengan jelas.</p>
-                <div class="update-status-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Pesan nota dan cucian selesai memuat informasi pembayaran. Jika cucian belum lunas diubah menjadi Diambil, pilih metode pelunasan pada popup sebelum menyimpan.</span></div>
+                <div class="update-status-note"><x-icons.ui name="information-circle" variant="solid" /><span>Pesan nota dan cucian selesai memuat informasi pembayaran. Jika cucian belum lunas diubah menjadi Diambil, pilih metode pelunasan pada popup sebelum menyimpan.</span></div>
             </div>
         </section>
 
@@ -30,15 +30,7 @@
             @foreach ($statusCards as $card)
                 <article class="status-count-card status-count-{{ $card->key }}">
                     <span class="status-count-icon" style="--step-color: {{ $card->warna }}">
-                        @switch($card->key)
-                            @case('antrean')<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-2a6 6 0 0 1 12 0v2zM16 15a5 5 0 0 1 5 5"/></svg>@break
-                            @case('diproses')<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 13 .1-2 2-1.4-2-3.5-2.4 1a8 8 0 0 0-1.7-1L14.5 4h-5L9 7a8 8 0 0 0-1.7 1l-2.4-1-2 3.5L5 12v2l-2 1.5 2 3.5 2.4-1a8 8 0 0 0 1.7 1l.5 3h5l.5-3a8 8 0 0 0 1.7-1l2.4 1 2-3.5z"/><circle cx="12" cy="13" r="3"/></svg>@break
-                            @case('dicuci')<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M8 5h.01M11 5h.01"/><circle cx="12" cy="14" r="4"/><path d="M10 14c1-1 3-1 4 0"/></svg>@break
-                            @case('dikeringkan')<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-6 4-8 4-4s-4 5-4 4Zm0 0c6-2 8 4 4 4s-5-4-4-4Zm0 0c2 6-4 8-4 4s4-5 4-4Zm0 0c-6 2-8-4-4-4s5 4 4 4Z"/><circle cx="12" cy="12" r="1"/></svg>@break
-                            @case('disetrika')<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h15l2 3H4zM7 16l2-7h7a4 4 0 0 1 4 4v3M10 6h5"/></svg>@break
-                            @case('selesai')<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg>@break
-                            @default<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM9 10V7a3 3 0 0 1 6 0v3"/><path d="M12 14v3"/></svg>
-                        @endswitch
+                        <x-icons.laundry-status :status="$card->key" />
                     </span>
                     <div><span>{{ $card->label }}</span><strong>{{ number_format($card->jumlah, 0, ',', '.') }}</strong><small>Cucian</small></div>
                 </article>
@@ -46,16 +38,16 @@
         </section>
 
         <form class="update-status-filters" action="{{ route('update-status.index') }}" method="GET">
-            <label class="update-status-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" name="search" value="{{ $search }}" placeholder="Cari No nota atau nama pelanggan..." aria-label="Cari cucian"></label>
+            <label class="update-status-search"><x-icons.ui name="magnifying-glass" variant="outline" /><input type="search" name="search" value="{{ $search }}" placeholder="Cari No nota atau nama pelanggan..." aria-label="Cari cucian"></label>
             <label class="sr-only" for="status-filter-current">Semua status</label>
             <select id="status-filter-current" name="status"><option value="">Semua Status</option>@foreach ($statusFilterOptions as $key => $label)<option value="{{ $key }}" @selected($statusFilter === $key)>{{ $label }}</option>@endforeach</select>
             <label class="sr-only" for="status-filter-service">Semua layanan</label>
             <select id="status-filter-service" name="layanan"><option value="">Semua Layanan</option>@foreach (\App\Support\LaundryOptions::SERVICES as $serviceKey => $service)<option value="{{ $serviceKey }}" @selected((string) $paketId === $serviceKey)>{{ $service['nama'] }}</option>@endforeach</select>
-            <label class="update-status-month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><select name="bulan" aria-label="Pilih bulan">@foreach ($namaBulan as $nomor => $nama)<option value="{{ $nomor }}" @selected((int) $bulan === (int) $nomor)>{{ $nama }}</option>@endforeach</select></label>
+            <label class="update-status-month"><x-icons.ui name="calendar-days" variant="outline" /><select name="bulan" aria-label="Pilih bulan">@foreach ($namaBulan as $nomor => $nama)<option value="{{ $nomor }}" @selected((int) $bulan === (int) $nomor)>{{ $nama }}</option>@endforeach</select></label>
             <input type="hidden" name="tahun" value="{{ $tahun }}">
             <div class="update-status-filter-actions">
-                <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5z"/></svg>Filter</button>
-                <a class="update-status-reset-button" href="{{ route('update-status.index') }}" aria-label="Reset semua filter"><span class="update-status-reset-icon" aria-hidden="true">↻</span><span>Reset Filter</span></a>
+                <button type="submit"><x-icons.ui name="funnel" variant="solid" />Filter</button>
+                <a class="update-status-reset-button" href="{{ route('update-status.index') }}" aria-label="Reset semua filter"><x-icons.ui name="arrow-path" variant="outline" /><span>Reset Filter</span></a>
             </div>
             @if ($terpilih)<input type="hidden" name="nota" value="{{ $terpilih->no_nota }}">@endif
         </form>
@@ -98,10 +90,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="update-status-pagination">
-                    <span>Menampilkan {{ $cucian->firstItem() ?? 0 }}–{{ $cucian->lastItem() ?? 0 }} dari {{ number_format($cucian->total(), 0, ',', '.') }} data</span>
-                    {{ $cucian->onEachSide(1)->links() }}
-                </div>
+                <x-admin-pagination :paginator="$cucian" label="data cucian" />
             </article>
 
             <aside class="update-status-side">
@@ -114,8 +103,8 @@
                         </div>
                         <div class="selected-order-meta">
                             <div><small>Layanan</small><strong>{{ $terpilih->detailTransaksi->map(fn ($detail) => $detail->paketLaundry?->nama_paket)->filter()->unique()->implode(', ') ?: '—' }}</strong></div>
-                            <div><small>Tanggal Masuk</small><strong>{{ \App\Support\LaundryDateFormatter::format($terpilih->tanggal_masuk) }}{{ $terpilih->created_at ? ', ' . $terpilih->created_at->format('H.i') : '' }}</strong></div>
-                            <div><small>Estimasi Selesai</small><strong>{{ $terpilih->estimasi_selesai ? \App\Support\LaundryDateFormatter::format($terpilih->estimasi_selesai, true) : 'Belum ditentukan' }}</strong></div>
+                            <div><small>Tanggal Masuk</small><strong>{{ \App\Support\LaundryDateFormatter::formatDateTime($terpilih->tanggal_masuk, $terpilih->created_at) }}</strong></div>
+                            <div><small>Estimasi Selesai</small><strong>{{ $terpilih->estimasi_selesai ? \App\Support\LaundryDateFormatter::format($terpilih->estimasi_selesai) : 'Belum ditentukan' }}</strong></div>
                         </div>
                         <div class="selected-payment-summary">
                             <div><small>Status Pembayaran</small><strong>{{ $terpilih->status_pembayaran_label }}</strong></div>
@@ -141,14 +130,11 @@
                                 @endphp
                                 <div class="progress-step {{ $index < $tahapAktif ? 'complete' : '' }} {{ $index === $tahapAktif ? 'current' : '' }} {{ $tahapDilewati ? 'skipped' : '' }}" style="--step-color: {{ $step->warna }}" @if ($tahapDilewati) title="Layanan ini tidak memerlukan tahapan ini" @endif>
                                     <span class="progress-step-icon">
-                                        @if (! $tahapDilewati && $index < $tahapAktif)<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-                                        @elseif ($step->key === 'antrean')<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2zM16 14a5 5 0 0 1 5 5"/></svg>
-                                        @elseif ($step->key === 'diproses')<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 13 .1-2 2-1.4-2-3.5-2.4 1a8 8 0 0 0-1.7-1L14.5 4h-5L9 7a8 8 0 0 0-1.7 1l-2.4-1-2 3.5L5 12v2l-2 1.5 2 3.5 2.4-1a8 8 0 0 0 1.7 1l.5 3h5l.5-3a8 8 0 0 0 1.7-1l2.4 1 2-3.5z"/></svg>
-                                        @elseif ($step->key === 'dicuci')<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M4 8h16"/></svg>
-                                        @elseif ($step->key === 'dikeringkan')<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-6 4-8 4-4s-4 5-4 4Zm0 0c6-2 8 4 4 4s-5-4-4-4Zm0 0c2 6-4 8-4 4s4-5 4-4Zm0 0c-6 2-8-4-4-4s5 4 4 4Z"/></svg>
-                                        @elseif ($step->key === 'disetrika')<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h15l2 3H4zM7 16l2-7h7a4 4 0 0 1 4 4"/></svg>
-                                        @elseif ($step->key === 'selesai')<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg>
-                                        @else<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM9 10V7a3 3 0 0 1 6 0v3"/></svg>@endif
+                                        @if (! $tahapDilewati && $index < $tahapAktif)
+                                            <x-icons.ui name="check-circle" variant="solid" />
+                                        @else
+                                            <x-icons.laundry-status :status="$step->key" />
+                                        @endif
                                     </span>
                                     <strong>{{ $step->label }}</strong>
                                     <small>{{ $tahapDilewati ? 'Layanan ini tidak memerlukan tahapan ini' : ($tahapTanggal[$step->key] ?? '—') }}</small>
@@ -175,17 +161,17 @@
                                 <span>{{ $item->admin_name ?: 'Admin' }}<small>{{ \App\Support\LaundryDateFormatter::format($item->waktu_status, true) }}</small></span>
                             </div>
                         @empty
-                            <p class="update-status-empty-note">Belum ada riwayat perubahan status.</p>
+                            <p class="update-status-empty-note">Tidak ada aktivitas yang tercatat pada {{ $namaBulan[$bulan] }} {{ $tahun }}.</p>
                         @endforelse
                     </div>
-                    <div class="status-history-reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Pastikan setiap perubahan status disimpan agar riwayat proses cucian tercatat dengan akurat.</div>
+                    <div class="status-history-reminder"><x-icons.ui name="information-circle" variant="solid" />Pastikan setiap perubahan status disimpan agar riwayat proses cucian tercatat dengan akurat.</div>
                 </article>
             </aside>
         </section>
     </div>
     <div class="payment-settlement-backdrop" id="paymentSettlementModal" hidden>
         <section class="payment-settlement-dialog" role="dialog" aria-modal="true" aria-labelledby="paymentSettlementTitle" aria-describedby="paymentSettlementDescription">
-            <span class="payment-settlement-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span>
+            <span class="payment-settlement-icon" aria-hidden="true"><x-icons.ui name="wallet" variant="solid" /></span>
             <h2 id="paymentSettlementTitle">Konfirmasi Pelunasan</h2>
             <p id="paymentSettlementDescription">Cucian ini belum lunas. Pilih metode pembayaran yang diterima sebelum menandai cucian sebagai Diambil.</p>
             <fieldset class="payment-settlement-options">

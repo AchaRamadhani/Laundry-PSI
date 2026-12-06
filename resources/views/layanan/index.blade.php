@@ -19,7 +19,7 @@
             </a>
 
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Buka navigasi">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <x-icons.ui name="bars-3" variant="outline" />
             </button>
 
             <nav class="primary-nav" id="primary-nav" aria-label="Navigasi utama">
@@ -30,7 +30,7 @@
             </nav>
 
             <a class="admin-button" href="{{ route('login') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+                <x-icons.ui name="lock-closed" variant="solid" />
                 Login Admin
             </a>
         </header>
@@ -46,7 +46,7 @@
 
             <section class="services-category kiloan-category" aria-labelledby="kiloan-title">
                 <header class="services-category-bar">
-                    <span class="services-category-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10l2 13H5L7 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M12 12v5m-2.5-2.5h5"/></svg></span>
+                    <span class="services-category-symbol" aria-hidden="true"><x-icons.ui name="scale" variant="solid" /></span>
                     <h2 id="kiloan-title">1. Kategori kiloan (minimal 3kg)</h2>
                     <span class="services-category-note"><b aria-hidden="true">!</b> Perhitungan kiloan minimal 3kg berat cucian</span>
                 </header>
@@ -64,7 +64,7 @@
 
             <section class="services-category non-kiloan-category" aria-labelledby="non-kiloan-title">
                 <header class="services-nonkiloan-heading">
-                    <span class="services-nonkiloan-star" aria-hidden="true">★</span>
+                    <span class="services-nonkiloan-star" aria-hidden="true"><x-icons.ui name="sparkles" variant="solid" /></span>
                     <h2 id="non-kiloan-title">2. Kategori kiloan (Non-Kiloan)</h2>
                     <span>*Layanan ini tidak dihitung berdasarkan kiloan dan memiliki ketentuan tersendiri.</span>
                 </header>

@@ -16,7 +16,7 @@
 
             <form class="dashboard-period" method="GET" action="{{ route('dashboard') }}">
                 <label class="sr-only" for="bulan">Pilih bulan</label>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                <x-icons.ui name="calendar-days" variant="outline" />
                 <select id="bulan" name="bulan" onchange="this.form.submit()">
                     @foreach ($namaBulan as $nomor => $nama)
                         <option value="{{ $nomor }}" {{ $bulan == $nomor ? 'selected' : '' }}>{{ $nama }}</option>
@@ -25,51 +25,57 @@
                 <input type="hidden" name="tahun" value="{{ $tahun }}">
                 <input type="hidden" name="status" value="{{ $statusFilter }}">
                 <input type="hidden" name="tanggal_operasional" value="{{ $tanggalOperasional }}">
-                <svg class="period-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <x-icons.ui name="chevron-down" variant="outline" class="period-chevron" />
             </form>
         </section>
 
         <section class="dashboard-metrics" aria-label="Ringkasan operasional">
             <article class="metric-card">
                 <span class="metric-icon metric-blue" aria-hidden="true">
-                    <svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="5"/><path d="M6 27v-2a10 10 0 0 1 20 0v2zM5 12a4 4 0 1 0 0 8m22-8a4 4 0 1 1 0 8"/></svg>
+                    <x-icons.ui name="users" variant="solid" />
                 </span>
                 <div class="metric-copy"><span>Total Pelanggan</span><strong>{{ number_format($totalPelanggan, 0, ',', '.') }}</strong><small>Terdaftar</small></div>
             </article>
 
             <article class="metric-card">
                 <span class="metric-icon metric-green" aria-hidden="true">
-                    <svg viewBox="0 0 32 32"><path d="M9 10h14l2 17H7zM12 10V7a4 4 0 0 1 8 0v3"/><path d="M13 17h6"/></svg>
+                    <x-icons.ui name="shopping-bag" variant="solid" />
                 </span>
                 <div class="metric-copy"><span>Total Transaksi</span><strong>{{ number_format($totalTransaksi, 0, ',', '.') }}</strong><small>{{ $namaBulan[$bulan] }} {{ $tahun }}</small></div>
             </article>
 
             <article class="metric-card">
                 <span class="metric-icon metric-purple" aria-hidden="true">
-                    <svg viewBox="0 0 32 32"><path d="M7 8h19v20H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h16"/><path d="M20 15h9v7h-9a3.5 3.5 0 0 1 0-7Z"/><circle cx="22" cy="18.5" r=".8"/></svg>
+                    <x-icons.ui name="wallet" variant="solid" />
                 </span>
                 <div class="metric-copy"><span>Total Pendapatan</span><strong class="metric-currency">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</strong><small>{{ $namaBulan[$bulan] }} {{ $tahun }}</small></div>
             </article>
 
             <article class="metric-card">
                 <span class="metric-icon metric-orange" aria-hidden="true">
-                    <svg viewBox="0 0 32 32"><path d="M10 5h12v4H10zM8 8H6v20h20V8h-2M11 14h10M11 19h10M11 24h6"/></svg>
+                    <x-icons.ui name="clipboard-document-list" variant="solid" />
                 </span>
                 <div class="metric-copy"><span>Pesanan Berjalan</span><strong>{{ number_format($totalPesanan, 0, ',', '.') }}</strong><small>Belum selesai atau diambil</small></div>
             </article>
 
             <article class="metric-card">
                 <span class="metric-icon metric-teal" aria-hidden="true">
-                    <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3M11 23l3 3 7-7"/></svg>
+                    <x-icons.ui name="clock" variant="solid" />
                 </span>
                 <div class="metric-copy">
-                    <span>Selesai sesuai estimasi hari ini</span>
+                    <span>Ketepatan Estimasi</span>
                     <strong>{{ $persentaseSesuaiTarget !== null ? number_format($persentaseSesuaiTarget, 1, ',', '.').'%' : '—' }}</strong>
                     <small>
                         @if ($jumlahPesananTerukur > 0)
-                            {{ number_format($jumlahPesananSesuaiTarget, 0, ',', '.') }}/{{ number_format($jumlahPesananTerukur, 0, ',', '.') }} pesanan selesai hari ini sesuai target
+                            {{ number_format($jumlahPesananSesuaiTarget, 0, ',', '.') }}/{{ number_format($jumlahPesananTerukur, 0, ',', '.') }} tepat waktu · {{ \App\Support\LaundryDateFormatter::format($tanggalOperasional) }}
+                        @elseif ($jumlahPesananSelesaiPadaTanggal > 0)
+                            {{ number_format($jumlahPesananSelesaiPadaTanggal, 0, ',', '.') }} selesai tanpa estimasi
                         @else
-                            Belum ada pesanan selesai terukur hari ini
+                            @if ($totalTahapOperasional > 0)
+                                0 selesai · {{ \App\Support\LaundryDateFormatter::format($tanggalOperasional) }}
+                            @else
+                                0 transaksi · {{ \App\Support\LaundryDateFormatter::format($tanggalOperasional) }}
+                            @endif
                         @endif
                     </small>
                 </div>
@@ -87,7 +93,7 @@
                                 <option value="{{ $nomor }}" @selected((int) $bulan === (int) $nomor)>{{ $nama }}</option>
                             @endforeach
                         </select>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        <x-icons.ui name="chevron-down" variant="outline" />
                         <input type="hidden" name="tahun" value="{{ $tahun }}">
                         <input type="hidden" name="status" value="{{ $statusFilter }}">
                         <input type="hidden" name="tanggal_operasional" value="{{ $tanggalOperasional }}">
@@ -95,7 +101,7 @@
                 </div>
                 <div class="revenue-chart-wrap"><canvas id="pendapatanChart" aria-label="Grafik pendapatan harian"></canvas></div>
                 <div class="revenue-summary">
-                    <div class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div>
+                    <div class="summary-icon" aria-hidden="true"><x-icons.ui name="wallet" variant="solid" /></div>
                     <div class="summary-value"><span>Total Pendapatan</span><strong>Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</strong></div>
                     <div class="summary-divider"></div>
                     <div class="summary-value"><span>Rata-rata per Hari</span><strong>Rp {{ number_format($rataRataHarian, 0, ',', '.') }}</strong></div>
@@ -113,7 +119,7 @@
                                 <option value="{{ $status->key }}" @selected($statusFilter === $status->key)>{{ $status->label }}</option>
                             @endforeach
                         </select>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        <x-icons.ui name="chevron-down" variant="outline" />
                         <input type="hidden" name="bulan" value="{{ $bulan }}">
                         <input type="hidden" name="tahun" value="{{ $tahun }}">
                         <input type="hidden" name="tanggal_operasional" value="{{ $tanggalOperasional }}">
@@ -148,7 +154,7 @@
                 <div class="date-input-control dashboard-operational-date-control" data-date-field>
                     <input id="dashboard-operational-date" type="text" value="{{ \App\Support\LaundryDateFormatter::formatInput($tanggalOperasional) }}" data-date-display data-date-format="{{ $dateFormat }}" placeholder="{{ $datePlaceholder }}" autocomplete="off" readonly aria-label="Pilih tanggal transaksi dan diagram">
                     <input class="date-picker-native" type="date" data-date-picker value="{{ $tanggalOperasional }}" tabindex="-1" aria-hidden="true">
-                    <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Buka kalender tanggal operasional"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+                    <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Buka kalender tanggal operasional"><x-icons.ui name="calendar-days" variant="outline" /></button>
                     <input type="hidden" name="tanggal_operasional" value="{{ $tanggalOperasional }}" data-date-value>
                 </div>
                 <input type="hidden" name="bulan" value="{{ $bulan }}">
@@ -180,14 +186,15 @@
             </article>
             <article class="dashboard-panel daily-operations-panel">
                 <div class="panel-heading">
-                    <div><h2>Perbandingan Status Cucian</h2></div>
+                    <div><h2>Perbandingan Status Cucian</h2><p>Status terkini transaksi yang masuk pada tanggal terpilih</p></div>
                     <span class="daily-operations-date">{{ \App\Support\LaundryDateFormatter::format($tanggalOperasional) }}</span>
                 </div>
-                <div class="daily-status-chart-wrap">
-                    <canvas id="dailyStatusChart" aria-label="Grafik jumlah cucian pada tahap antrean, proses, dan selesai"></canvas>
-                </div>
-                @if ($totalTahapOperasional === 0)
-                    <p class="daily-empty-state">Belum ada transaksi untuk ditampilkan.</p>
+                @if ($totalTahapOperasional > 0)
+                    <div class="daily-status-chart-wrap">
+                        <canvas id="dailyStatusChart" aria-label="Grafik status terkini transaksi yang masuk pada tanggal terpilih"></canvas>
+                    </div>
+                @else
+                    <p class="daily-empty-state">Tidak ada transaksi masuk pada tanggal ini.</p>
                 @endif
             </article>
         </section>
@@ -244,6 +251,29 @@
             const dailyStatusLabels = @json($dataTahapOperasional->pluck('label')->values());
             const dailyStatusValues = @json($dataTahapOperasional->pluck('jumlah')->values());
             const dailyStatusColors = @json($dataTahapOperasional->pluck('warna')->values());
+            const dailyStatusMaximum = Math.max(1, ...dailyStatusValues);
+            const dailyStatusAxisMaximum = dailyStatusMaximum + Math.max(1, Math.ceil(dailyStatusMaximum * 0.2));
+            const dailyStatusStep = Math.max(1, Math.ceil(dailyStatusAxisMaximum / 5));
+            const dailyStatusCountLabels = {
+                id: 'dailyStatusCountLabels',
+                afterDatasetsDraw(chart) {
+                    const context = chart.ctx;
+                    const values = chart.data.datasets[0]?.data || [];
+                    const bars = chart.getDatasetMeta(0).data;
+
+                    context.save();
+                    context.fillStyle = '#46546b';
+                    context.font = '600 12px Inter, system-ui, sans-serif';
+                    context.textAlign = 'center';
+                    context.textBaseline = 'bottom';
+                    bars.forEach((bar, index) => {
+                        if (Number(values[index]) > 0) {
+                            context.fillText(String(values[index]), bar.x, bar.y - 5);
+                        }
+                    });
+                    context.restore();
+                },
+            };
 
             const revenueCanvas = document.getElementById('pendapatanChart');
             if (revenueCanvas && window.Chart) {
@@ -316,6 +346,7 @@
                     options: {
                         maintainAspectRatio: false,
                         responsive: true,
+                        layout: { padding: { top: 18 } },
                         plugins: {
                             legend: { display: false },
                             tooltip: { callbacks: { label: context => `${context.raw} transaksi` } },
@@ -323,12 +354,14 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                ticks: { precision: 0, stepSize: 1 },
+                                max: dailyStatusAxisMaximum,
+                                ticks: { precision: 0, stepSize: dailyStatusStep },
                                 grid: { color: '#e9edf4' },
                             },
                             x: { grid: { display: false } },
                         },
                     },
+                    plugins: [dailyStatusCountLabels],
                 });
             }
         });

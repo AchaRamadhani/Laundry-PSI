@@ -8,7 +8,7 @@
                     <h1 id="paketModalTitle">{{ $editing ? 'Ubah Paket Laundry' : 'Tambah Paket Laundry' }}</h1>
                     <p>Masukkan data paket laundry dengan lengkap</p>
                 </div>
-                <a class="paket-modal-close" href="{{ route('paket-laundry.index') }}" aria-label="Tutup">×</a>
+                <a class="paket-modal-close" href="{{ route('paket-laundry.index') }}" aria-label="Tutup"><x-icons.ui name="x-mark" variant="outline" /></a>
             </header>
 
             @if ($errors->any())
@@ -54,7 +54,7 @@
                                 aria-controls="paketDurationOptions"
                             >
                                 <span data-paket-duration-value>{{ $durasiTerpilih !== '' ? $durasiTerpilih . ' hari' : 'Pilih durasi' }}</span>
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                <x-icons.ui name="chevron-down" variant="outline" />
                             </button>
                             <div class="paket-duration-menu" id="paketDurationOptions" role="listbox" aria-labelledby="paketDurationLabel" hidden>
                                 @for ($hari = 1; $hari <= 7; $hari++)
@@ -73,10 +73,10 @@
                 </div>
 
                 <footer class="paket-modal-footer">
-                    <button class="paket-clear-button" type="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 17 14 4l5 3-9 13-5 1zM12 7l5 3"/><path d="m4 4 2 2m-2-2 2-2"/></svg>Bersihkan</button>
+                    <button class="paket-clear-button" type="reset"><x-icons.ui name="arrow-path" variant="outline" />Bersihkan</button>
                     <div>
                         <a class="paket-cancel-button" href="{{ route('paket-laundry.index') }}">Batal</a>
-                        <button class="paket-save-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>{{ $editing ? 'Simpan Perubahan' : 'Simpan Data' }}</button>
+                        <button class="paket-save-button" type="submit"><x-icons.ui name="check-circle" variant="solid" />{{ $editing ? 'Simpan Perubahan' : 'Simpan Data' }}</button>
                     </div>
                 </footer>
             </form>

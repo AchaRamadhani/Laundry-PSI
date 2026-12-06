@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaksi;
 use App\Support\LaundryOptions;
+use App\Support\LaundryPeriod;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -39,19 +40,19 @@ class TransaksiController extends Controller
         ]);
 
         $totalTransaksi = (clone $periode)->count();
-        $transaksiHariIni = Transaksi::query()->whereDate('tanggal_masuk', today())->count();
+        $transaksiHariIni = (clone $periode)->whereDate('tanggal_masuk', today())->count();
         $belumSelesai = (clone $periode)
-            ->whereNotIn(DB::raw('LOWER(status_cucian)'), ['selesai', 'diambil'])
+            ->whereNotIn(DB::raw('LOWER(TRIM(status_cucian))'), ['selesai', 'diambil'])
             ->count();
         $selesai = (clone $periode)
-            ->whereIn(DB::raw('LOWER(status_cucian)'), ['selesai', 'diambil'])
+            ->whereIn(DB::raw('LOWER(TRIM(status_cucian))'), ['selesai', 'diambil'])
             ->count();
         $totalPendapatan = (float) (clone $periode)->sum('total_harga');
         $rataRata = $totalTransaksi ? $totalPendapatan / $totalTransaksi : 0;
 
         $statusRingkasan = (clone $periode)
-            ->selectRaw('LOWER(status_cucian) as status_key, COUNT(*) as jumlah')
-            ->groupBy(DB::raw('LOWER(status_cucian)'))
+            ->selectRaw('LOWER(TRIM(status_cucian)) as status_key, COUNT(*) as jumlah')
+            ->groupBy(DB::raw('LOWER(TRIM(status_cucian))'))
             ->orderBy('status_key')
             ->get()
             ->map(function (Transaksi $item) {
@@ -96,6 +97,10 @@ class TransaksiController extends Controller
             ->withQueryString();
         $aktivitas = Transaksi::query()
             ->with('pelanggan')
+            ->whereBetween('created_at', [
+                $awalBulan->copy()->startOfDay(),
+                $akhirBulan->copy()->endOfDay(),
+            ])
             ->orderByDesc('created_at')
             ->limit(5)
             ->get();
@@ -173,26 +178,7 @@ class TransaksiController extends Controller
      */
     private function periode(Request $request): array
     {
-        $input = (string) $request->query('periode', '');
-        if (preg_match('/^(\d{4})-(\d{2})$/', $input, $matches)) {
-            $tahun = (int) $matches[1];
-            $bulan = (int) $matches[2];
-        } else {
-            $bulan = (int) $request->query('bulan', now()->month);
-            $tahun = (int) $request->query('tahun', now()->year);
-        }
-
-        $bulan = $bulan >= 1 && $bulan <= 12 ? $bulan : now()->month;
-        $tahun = $tahun >= 2000 && $tahun <= 2100 ? $tahun : now()->year;
-        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth();
-        $akhirBulan = $awalBulan->copy()->endOfMonth();
-        $namaBulan = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-        ];
-
-        return [$bulan, $tahun, $awalBulan, $akhirBulan, $namaBulan];
+        return LaundryPeriod::resolve($request);
     }
 
     /**
@@ -223,7 +209,7 @@ class TransaksiController extends Controller
                 'dikeringkan' => ['dikeringkan', 'pengeringan'],
                 default => [$status],
             };
-            $query->whereIn(DB::raw('LOWER(status_cucian)'), $aliases);
+            $query->whereIn(DB::raw('LOWER(TRIM(status_cucian))'), $aliases);
         }
 
         $paketId = $request->query('layanan');

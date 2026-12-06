@@ -22,7 +22,7 @@
                 <h1>{{ $editing ? 'Ubah Data Cucian' : 'Tambah Data Cucian' }}</h1>
                 <p>{{ $editing ? 'Perbarui informasi transaksi dan layanan cucian.' : 'Masukkan data pelanggan dan layanan cucian baru.' }}</p>
             </div>
-            <a class="cucian-secondary-button" href="{{ route('cucian.index') }}">← Kembali ke Data Cucian</a>
+            <a class="cucian-secondary-button" href="{{ route('cucian.index') }}"><x-icons.ui name="arrow-left" variant="outline" />Kembali ke Data Cucian</a>
         </section>
 
         @if ($errors->any())
@@ -54,7 +54,7 @@
                         <div class="date-input-control" data-date-field>
                             <input type="text" name="tanggal_masuk" value="{{ \App\Support\LaundryDateFormatter::formatInput($tanggalMasukRaw) }}" data-date-display data-date-format="{{ $dateFormat }}" placeholder="{{ $datePlaceholder }}" inputmode="numeric" autocomplete="off" required>
                             <input class="date-picker-native" type="date" data-date-picker value="{{ $tanggalMasukPicker }}" tabindex="-1" aria-hidden="true">
-                            <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Pilih tanggal masuk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+                            <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Pilih tanggal masuk"><x-icons.ui name="calendar-days" variant="outline" /></button>
                         </div>
                     </label>
                     <label class="cucian-field">
@@ -62,7 +62,7 @@
                         <div class="date-input-control" data-date-field>
                             <input type="text" name="estimasi_selesai" value="{{ \App\Support\LaundryDateFormatter::formatInput($estimasiSelesaiRaw) }}" data-date-display data-date-format="{{ $dateFormat }}" placeholder="{{ $datePlaceholder }}" inputmode="numeric" autocomplete="off">
                             <input class="date-picker-native" type="date" data-date-picker value="{{ $estimasiSelesaiPicker }}" min="{{ $tanggalMasukPicker }}" tabindex="-1" aria-hidden="true">
-                            <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Pilih estimasi selesai"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+                            <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Pilih estimasi selesai"><x-icons.ui name="calendar-days" variant="outline" /></button>
                         </div>
                     </label>
                     @if ($editing)
@@ -108,12 +108,12 @@
                                 <span>Berat / Jumlah</span>
                                 <div class="quantity-input"><input type="number" name="berat_qty[]" value="{{ $quantities[$index] ?? '' }}" min="0.01" step="0.01" placeholder="Contoh: 2.5" required><small>kg / pcs</small></div>
                             </label>
-                            <button class="remove-detail-row" type="button" aria-label="Hapus layanan" title="Hapus layanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                            <button class="remove-detail-row" type="button" aria-label="Hapus layanan" title="Hapus layanan"><x-icons.ui name="minus" variant="outline" /></button>
                         </div>
                     @endforeach
                 </div>
                 @if ($paketLaundry->isEmpty())<p class="cucian-form-help error-text">Belum ada paket laundry. Buat paket aktif terlebih dahulu.</p>@endif
-                <button class="add-detail-row" id="addDetailRow" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah layanan</button>
+                <button class="add-detail-row" id="addDetailRow" type="button"><x-icons.ui name="plus" variant="solid" />Tambah layanan</button>
 
                 <template id="detailRowTemplate">
                     <div class="cucian-detail-row">
@@ -130,7 +130,7 @@
                             <span>Berat / Jumlah</span>
                             <div class="quantity-input"><input type="number" name="berat_qty[]" min="0.01" step="0.01" placeholder="Contoh: 2.5" required><small>kg / pcs</small></div>
                         </label>
-                        <button class="remove-detail-row" type="button" aria-label="Hapus layanan" title="Hapus layanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                        <button class="remove-detail-row" type="button" aria-label="Hapus layanan" title="Hapus layanan"><x-icons.ui name="minus" variant="outline" /></button>
                     </div>
                 </template>
             </div>
@@ -141,8 +141,8 @@
             </div>
 
             <div class="cucian-form-footer">
-                <p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Status cucian awal akan menjadi Antrean.</p>
-                <div><a class="cucian-secondary-button" href="{{ route('cucian.index') }}">Batal</a><button class="cucian-add-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>{{ $editing ? 'Simpan Perubahan' : 'Simpan Data Cucian' }}</button></div>
+                <p><x-icons.ui name="information-circle" variant="solid" />Status cucian awal akan menjadi Antrean.</p>
+                <div><a class="cucian-secondary-button" href="{{ route('cucian.index') }}">Batal</a><button class="cucian-add-button" type="submit"><x-icons.ui name="check-circle" variant="solid" />{{ $editing ? 'Simpan Perubahan' : 'Simpan Data Cucian' }}</button></div>
             </div>
         </form>
     </div>
@@ -159,7 +159,7 @@
                 <h1>Data Cucian</h1>
                 <p>Masukkan data cucian pelanggan dengan lengkap.</p>
             </div>
-            <a class="cucian-figma-back" href="{{ route('cucian.index') }}">← Kembali ke Data Cucian</a>
+            <a class="cucian-figma-back" href="{{ route('cucian.index') }}"><x-icons.ui name="arrow-left" variant="outline" />Kembali ke Data Cucian</a>
         </header>
 
         @if ($errors->any())
@@ -173,11 +173,11 @@
             @csrf
             <section class="customer-selection-section" aria-labelledby="customerSelectionTitle">
                 <div class="customer-selection-heading">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    <x-icons.ui name="user-circle" variant="solid" />
                     <h2 id="customerSelectionTitle">Informasi Pelanggan</h2>
                 </div>
                 <aside class="existing-customer-selected" id="existingCustomerSelected" @if (!$selectedPelanggan) hidden @endif>
-                    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg>Riwayat Pelanggan Ditemukan</h3>
+                    <h3><x-icons.ui name="check-circle" variant="solid" />Riwayat Pelanggan Ditemukan</h3>
                     <dl>
                         <div><dt>Nama Pelanggan</dt><dd id="selectedCustomerName">{{ $selectedPelanggan?->nama_pelanggan }}</dd></div>
                         <div><dt>No. Telepon</dt><dd id="selectedCustomerPhone">{{ $selectedPelanggan?->no_telp }}</dd></div>
@@ -228,7 +228,7 @@
                     <div class="date-input-control" data-date-field>
                         <input type="text" name="tanggal_masuk" value="{{ \App\Support\LaundryDateFormatter::formatInput($tanggalMasukRaw) }}" data-date-display data-date-format="{{ $dateFormat }}" placeholder="{{ $datePlaceholder }}" inputmode="numeric" autocomplete="off" required>
                         <input class="date-picker-native" type="date" data-date-picker value="{{ $tanggalMasukPicker }}" tabindex="-1" aria-hidden="true">
-                        <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Pilih tanggal masuk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+                        <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Pilih tanggal masuk"><x-icons.ui name="calendar-days" variant="outline" /></button>
                     </div>
                 </label>
 
@@ -237,7 +237,7 @@
                     <div class="date-input-control" data-date-field>
                         <input type="text" name="estimasi_selesai" value="{{ \App\Support\LaundryDateFormatter::formatInput($estimasiSelesaiRaw) }}" data-date-display data-date-format="{{ $dateFormat }}" placeholder="{{ $datePlaceholder }}" inputmode="numeric" autocomplete="off" required>
                         <input class="date-picker-native" type="date" data-date-picker value="{{ $estimasiSelesaiPicker }}" min="{{ $tanggalMasukPicker }}" tabindex="-1" aria-hidden="true">
-                        <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Pilih estimasi selesai"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+                        <button class="date-picker-trigger" type="button" data-date-picker-trigger aria-label="Pilih estimasi selesai"><x-icons.ui name="calendar-days" variant="outline" /></button>
                     </div>
                 </label>
                 <label class="cucian-figma-field">
@@ -276,8 +276,8 @@
             </div>
 
             <footer class="cucian-figma-footer">
-                <button class="figma-clear-button" type="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-5l2 2M20 4v4h-4M20 13a8 8 0 0 1-14 5l-2-2m0 5v-5h5"/></svg>Bersihkan</button>
-                <div><a class="figma-cancel-button" href="{{ route('cucian.index') }}">Batal</a><button class="figma-save-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4zM8 4v6h8V4M8 20v-7h8v7"/></svg>Simpan Data</button></div>
+                <button class="figma-clear-button" type="reset"><x-icons.ui name="arrow-path" variant="outline" />Bersihkan</button>
+                <div><a class="figma-cancel-button" href="{{ route('cucian.index') }}">Batal</a><button class="figma-save-button" type="submit"><x-icons.ui name="check-circle" variant="solid" />Simpan Data</button></div>
             </footer>
         </form>
     </main>
@@ -344,7 +344,7 @@
                     const personIcon = document.createElement('span');
                     personIcon.className = 'existing-customer-result-icon';
                     personIcon.setAttribute('aria-hidden', 'true');
-                    personIcon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+                    personIcon.innerHTML = '<svg class="ui-icon ui-icon-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM3 21a9 9 0 0 1 18 0H3Z"/></svg>';
 
                     const details = document.createElement('span');
                     details.className = 'existing-customer-result-details';

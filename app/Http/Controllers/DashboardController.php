@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\LaundryPeriod;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -11,34 +12,7 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View
     {
-        $bulan = (int) $request->input('bulan', now()->month);
-        $tahun = (int) $request->input('tahun', now()->year);
-
-        if ($bulan < 1 || $bulan > 12) {
-            $bulan = now()->month;
-        }
-
-        if ($tahun < 2000 || $tahun > 2100) {
-            $tahun = now()->year;
-        }
-
-        $namaBulan = [
-            1 => 'Januari',
-            2 => 'Februari',
-            3 => 'Maret',
-            4 => 'April',
-            5 => 'Mei',
-            6 => 'Juni',
-            7 => 'Juli',
-            8 => 'Agustus',
-            9 => 'September',
-            10 => 'Oktober',
-            11 => 'November',
-            12 => 'Desember',
-        ];
-
-        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth();
-        $akhirBulan = $awalBulan->copy()->endOfMonth();
+        [$bulan, $tahun, $awalBulan, $akhirBulan, $namaBulan] = LaundryPeriod::resolve($request);
         $hariIni = Carbon::today();
         $tanggalOperasional = $request->validate([
             'tanggal_operasional' => ['nullable', 'date_format:Y-m-d'],
@@ -64,33 +38,36 @@ class DashboardController extends Controller
         $statusSelesai = ['selesai', 'diambil'];
 
         $totalPesanan = (clone $transaksiBulan)
-            ->whereNotIn(DB::raw('LOWER(status_cucian)'), $statusSelesai)
+            ->whereNotIn(DB::raw('LOWER(TRIM(status_cucian))'), $statusSelesai)
             ->count();
 
-        // Ukur ketepatan waktu pesanan yang mencapai status Selesai hari ini.
+        // Ukur ketepatan waktu pesanan yang mencapai status Selesai pada tanggal operasional terpilih.
         $waktuSelesai = DB::table('status_laundry')
             ->select('no_nota', DB::raw('MAX(waktu_status) as waktu_selesai'))
             ->whereRaw('LOWER(TRIM(status)) = ?', ['selesai'])
             ->groupBy('no_nota');
 
-        $pesananSelesaiHariIni = DB::table('transaksi')
+        $tanggalOperasionalMulai = Carbon::parse($tanggalOperasional)->startOfDay();
+        $tanggalOperasionalSelesai = $tanggalOperasionalMulai->copy()->endOfDay();
+
+        $pesananSelesaiPadaTanggal = DB::table('transaksi')
             ->joinSub($waktuSelesai, 'status_selesai', function ($join) {
                 $join->on('transaksi.no_nota', '=', 'status_selesai.no_nota');
             })
             ->whereBetween('status_selesai.waktu_selesai', [
-                $hariIni->copy()->startOfDay()->toDateTimeString(),
-                $hariIni->copy()->endOfDay()->toDateTimeString(),
+                $tanggalOperasionalMulai->toDateTimeString(),
+                $tanggalOperasionalSelesai->toDateTimeString(),
             ]);
 
-        $jumlahPesananSelesaiHariIni = (clone $pesananSelesaiHariIni)->count();
-        $pesananSelesaiTerukurHariIni = (clone $pesananSelesaiHariIni)
+        $jumlahPesananSelesaiPadaTanggal = (clone $pesananSelesaiPadaTanggal)->count();
+        $pesananSelesaiTerukurPadaTanggal = (clone $pesananSelesaiPadaTanggal)
             ->whereNotNull('transaksi.estimasi_selesai');
-        $jumlahPesananTerukur = (clone $pesananSelesaiTerukurHariIni)->count();
-        $jumlahPesananSesuaiTarget = (clone $pesananSelesaiTerukurHariIni)
+        $jumlahPesananTerukur = (clone $pesananSelesaiTerukurPadaTanggal)->count();
+        $jumlahPesananSesuaiTarget = (clone $pesananSelesaiTerukurPadaTanggal)
             ->whereRaw('DATE(status_selesai.waktu_selesai) <= DATE(transaksi.estimasi_selesai)')
             ->count();
         $jumlahPesananTerlambat = max(0, $jumlahPesananTerukur - $jumlahPesananSesuaiTarget);
-        $jumlahPesananTanpaEstimasi = max(0, $jumlahPesananSelesaiHariIni - $jumlahPesananTerukur);
+        $jumlahPesananTanpaEstimasi = max(0, $jumlahPesananSelesaiPadaTanggal - $jumlahPesananTerukur);
         $persentaseSesuaiTarget = $jumlahPesananTerukur > 0
             ? round(($jumlahPesananSesuaiTarget / $jumlahPesananTerukur) * 100, 1)
             : null;
@@ -293,7 +270,7 @@ class DashboardController extends Controller
             'totalPesanan',
             'jumlahPesananTerukur',
             'jumlahPesananSesuaiTarget',
-            'jumlahPesananSelesaiHariIni',
+            'jumlahPesananSelesaiPadaTanggal',
             'jumlahPesananTerlambat',
             'jumlahPesananTanpaEstimasi',
             'persentaseSesuaiTarget',
