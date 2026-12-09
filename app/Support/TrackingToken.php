@@ -40,6 +40,7 @@ class TrackingToken
 
         $found = null;
         Transaksi::query()
+            ->whereNotNull('pelanggan_id')
             ->with('pelanggan:id,no_telp')
             ->orderBy('no_nota')
             ->chunk(500, function ($transactions) use ($token, &$found): bool {
