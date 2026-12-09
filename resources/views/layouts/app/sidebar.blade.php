@@ -25,7 +25,7 @@
                     <span>Transaksi</span>
                 </a>
                 <a href="{{ route('update-status.index') }}" class="{{ request()->routeIs('update-status.*') ? 'active' : '' }}">
-                    <x-icons.ui name="arrow-path" variant="outline" />
+                    <x-icons.ui name="clipboard-document-check" variant="outline" />
                     <span>Update Status</span>
                 </a>
                 <a href="{{ route('pelanggan.index') }}" class="{{ request()->routeIs('pelanggan.*') ? 'active' : '' }}">

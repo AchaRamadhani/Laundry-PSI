@@ -11,7 +11,7 @@ class UnitTest3Test extends TestCase
     {
         $this->assertStringStartsWith(
             'https://web.whatsapp.com/send?phone=',
-            WhatsAppContact::forAdmin(null)['customerWhatsappUrl']
+            WhatsAppContact::forAdmin(null)['customerWhatsappUrl']/* */
         );
     }
 

@@ -133,7 +133,10 @@
                                         'dikeringkan', 'pengeringan' => 'Dikeringkan',
                                         default => $filterStatus[$statusKey] ?? ucfirst($statusKey),
                                     };
-                                    $jumlah = $item->detailTransaksi->sum('berat_qty');
+                                    $jumlah = $item->detailTransaksi
+                                        ->groupBy(fn ($detail) => \App\Support\LaundryOptions::unitForPackage($detail->paketLaundry?->nama_paket, $detail->paketLaundry?->kategori))
+                                        ->map(fn ($details, $unit) => number_format((float) $details->sum('berat_qty'), $unit === 'pcs' ? 0 : 2, ',', '.').' '.$unit)
+                                        ->implode(', ');
                                     $layananText = $item->detailTransaksi->map(fn ($detail) => $detail->paketLaundry?->nama_paket)->filter()->unique()->implode(', ');
                                     $notaWhatsapp = \App\Support\WhatsAppNota::forTransaction($item);
                                 @endphp
@@ -143,7 +146,7 @@
                                     <td>{{ $item->pelanggan?->nama_pelanggan ?? 'Pelanggan dihapus' }}</td>
                                     <td class="cucian-phone">{{ $item->pelanggan?->no_telp ?? '—' }}</td>
                                     <td class="cucian-service" title="{{ $layananText }}">{{ $layananText ?: '—' }}</td>
-                                    <td>{{ number_format((float) $jumlah, 2, ',', '.') }} {{ $item->detailTransaksi->contains(fn ($detail) => strtolower($detail->paketLaundry?->kategori ?? '') === 'satuan') ? 'pcs' : 'kg' }}</td>
+                                    <td>{{ $jumlah ?: '—' }}</td>
                                     <td>{{ \App\Support\LaundryDateFormatter::formatDateTime($item->tanggal_masuk, $item->created_at) }}</td>
                                     <td>{{ \App\Support\LaundryDateFormatter::format($item->estimasi_selesai) }}</td>
                                     <td><span class="cucian-status" style="--status-color: {{ $statusColor }}">{{ $statusText }}</span></td>

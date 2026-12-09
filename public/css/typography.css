@@ -16,16 +16,17 @@ textarea {
     font-family: inherit;
 }
 
-/* Shared icon treatment: crisp Heroicons fills for primary actions, clear strokes for controls. */
+/* Shared icon treatment: preserve the selected Heroicon variant without layering a second stroke. */
 .ui-icon { width: 1.15em; height: 1.15em; flex: 0 0 auto; vertical-align: middle; }
 .ui-icon-solid {
     fill: currentColor !important;
     stroke: none !important;
-    filter: drop-shadow(0 1px 1.5px rgb(25 45 90 / 16%));
+    filter: none !important;
 }
 .ui-icon-outline {
     fill: none !important;
     stroke: currentColor !important;
+    stroke-width: 1.7 !important;
     stroke-linecap: round;
     stroke-linejoin: round;
 }

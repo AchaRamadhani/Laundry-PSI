@@ -39,12 +39,15 @@
             <tbody>
                 @forelse ($transaksi as $index => $item)
                     @php
-                        $statusKey = strtolower($item->status_cucian);
+                        $statusKey = \App\Support\LaundryProgress::normalizeStatus((string) $item->status_cucian);
                         $statusText = match ($statusKey) { 'antrean', 'antrian' => 'Antrean', 'proses', 'diproses' => 'Diproses', 'dikeringkan', 'pengeringan' => 'Dikeringkan', default => ucfirst($statusKey) };
                         $layanan = $item->detailTransaksi->map(fn ($detail) => $detail->paketLaundry?->nama_paket)->filter()->unique()->implode(', ');
-                        $jumlah = $item->detailTransaksi->sum('berat_qty');
+                        $jumlah = $item->detailTransaksi
+                            ->groupBy(fn ($detail) => \App\Support\LaundryOptions::unitForPackage($detail->paketLaundry?->nama_paket, $detail->paketLaundry?->kategori))
+                            ->map(fn ($details, $unit) => number_format((float) $details->sum('berat_qty'), $unit === 'pcs' ? 0 : 2, ',', '.').' '.$unit)
+                            ->implode(', ');
                     @endphp
-                    <tr><td>{{ $index + 1 }}</td><td>{{ $item->no_nota }}</td><td>{{ $item->pelanggan?->nama_pelanggan ?? 'Pelanggan dihapus' }}<br>{{ $item->pelanggan?->no_telp }}</td><td>{{ $layanan ?: '—' }}</td><td>{{ number_format((float) $jumlah, 2, ',', '.') }}</td><td>{{ \App\Support\LaundryDateFormatter::formatDateTime($item->tanggal_masuk, $item->created_at) }}</td><td>{{ \App\Support\LaundryDateFormatter::format($item->estimasi_selesai) }}</td><td>{{ $statusText }}</td><td>Rp {{ number_format((float) $item->total_harga, 0, ',', '.') }}</td></tr>
+                    <tr><td>{{ $index + 1 }}</td><td>{{ $item->no_nota }}</td><td>{{ $item->pelanggan?->nama_pelanggan ?? 'Pelanggan dihapus' }}<br>{{ $item->pelanggan?->no_telp }}</td><td>{{ $layanan ?: '—' }}</td><td>{{ $jumlah ?: '—' }}</td><td>{{ \App\Support\LaundryDateFormatter::formatDateTime($item->tanggal_masuk, $item->created_at) }}</td><td>{{ \App\Support\LaundryDateFormatter::format($item->estimasi_selesai) }}</td><td>{{ $statusText }}</td><td>Rp {{ number_format((float) $item->total_harga, 0, ',', '.') }}</td></tr>
                 @empty
                     <tr><td colspan="9" style="text-align:center">Tidak ada transaksi pada periode ini.</td></tr>
                 @endforelse

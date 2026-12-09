@@ -71,7 +71,7 @@
                         @elseif ($jumlahPesananSelesaiPadaTanggal > 0)
                             {{ number_format($jumlahPesananSelesaiPadaTanggal, 0, ',', '.') }} selesai tanpa estimasi
                         @else
-                            @if ($totalTahapOperasional > 0)
+                            @if ($totalTransaksiOperasional > 0)
                                 0 selesai · {{ \App\Support\LaundryDateFormatter::format($tanggalOperasional) }}
                             @else
                                 0 transaksi · {{ \App\Support\LaundryDateFormatter::format($tanggalOperasional) }}
@@ -189,7 +189,7 @@
                     <div><h2>Perbandingan Status Cucian</h2><p>Status terkini transaksi yang masuk pada tanggal terpilih</p></div>
                     <span class="daily-operations-date">{{ \App\Support\LaundryDateFormatter::format($tanggalOperasional) }}</span>
                 </div>
-                @if ($totalTahapOperasional > 0)
+                @if ($totalTransaksiOperasional > 0)
                     <div class="daily-status-chart-wrap">
                         <canvas id="dailyStatusChart" aria-label="Grafik status terkini transaksi yang masuk pada tanggal terpilih"></canvas>
                     </div>
@@ -251,25 +251,30 @@
             const dailyStatusLabels = @json($dataTahapOperasional->pluck('label')->values());
             const dailyStatusValues = @json($dataTahapOperasional->pluck('jumlah')->values());
             const dailyStatusColors = @json($dataTahapOperasional->pluck('warna')->values());
-            const dailyStatusMaximum = Math.max(1, ...dailyStatusValues);
-            const dailyStatusAxisMaximum = dailyStatusMaximum + Math.max(1, Math.ceil(dailyStatusMaximum * 0.2));
-            const dailyStatusStep = Math.max(1, Math.ceil(dailyStatusAxisMaximum / 5));
+            const dailyStatusTotalValues = dailyStatusLabels.map(() => @json($totalTransaksiOperasional));
+            const dailyStatusMaximum = Math.max(1, ...dailyStatusValues, ...dailyStatusTotalValues);
+            const dailyStatusStep = 3;
+            const dailyStatusAxisMaximum = Math.max(
+                dailyStatusStep,
+                Math.ceil((dailyStatusMaximum + 1) / dailyStatusStep) * dailyStatusStep,
+            );
             const dailyStatusCountLabels = {
                 id: 'dailyStatusCountLabels',
                 afterDatasetsDraw(chart) {
                     const context = chart.ctx;
-                    const values = chart.data.datasets[0]?.data || [];
-                    const bars = chart.getDatasetMeta(0).data;
-
                     context.save();
                     context.fillStyle = '#46546b';
                     context.font = '600 12px Inter, system-ui, sans-serif';
                     context.textAlign = 'center';
                     context.textBaseline = 'bottom';
-                    bars.forEach((bar, index) => {
-                        if (Number(values[index]) > 0) {
-                            context.fillText(String(values[index]), bar.x, bar.y - 5);
-                        }
+                    chart.data.datasets.forEach((dataset, datasetIndex) => {
+                        const bars = chart.getDatasetMeta(datasetIndex).data;
+                        bars.forEach((bar, index) => {
+                            const value = Number(dataset.data[index] ?? 0);
+                            if (value > 0) {
+                                context.fillText(String(value), bar.x, bar.y - 5);
+                            }
+                        });
                     });
                     context.restore();
                 },
@@ -335,21 +340,59 @@
                     type: 'bar',
                     data: {
                         labels: dailyStatusLabels,
-                        datasets: [{
-                            label: 'Jumlah transaksi',
-                            data: dailyStatusValues,
-                            backgroundColor: dailyStatusColors,
-                            borderRadius: 6,
-                            maxBarThickness: 72,
-                        }],
+                        datasets: [
+                            {
+                                label: 'Jumlah status',
+                                data: dailyStatusValues,
+                                backgroundColor: dailyStatusColors,
+                                borderRadius: 6,
+                                categoryPercentage: 0.62,
+                                barPercentage: 1,
+                            },
+                            {
+                                label: 'Total transaksi harian',
+                                data: dailyStatusTotalValues,
+                                backgroundColor: '#b8c4d6',
+                                borderRadius: 6,
+                                categoryPercentage: 0.62,
+                                barPercentage: 1,
+                            },
+                        ],
                     },
                     options: {
                         maintainAspectRatio: false,
                         responsive: true,
                         layout: { padding: { top: 18 } },
                         plugins: {
-                            legend: { display: false },
-                            tooltip: { callbacks: { label: context => `${context.raw} transaksi` } },
+                            legend: {
+                                display: true,
+                                position: 'bottom',
+                                labels: {
+                                    color: '#667085',
+                                    generateLabels: () => [
+                                        ...dailyStatusLabels.map((label, index) => ({
+                                            text: `Jumlah ${label.toLowerCase()}`,
+                                            fillStyle: dailyStatusColors[index],
+                                            strokeStyle: dailyStatusColors[index],
+                                            lineWidth: 0,
+                                            hidden: false,
+                                            datasetIndex: 0,
+                                            index,
+                                        })),
+                                        {
+                                            text: 'Total transaksi harian',
+                                            fillStyle: '#b8c4d6',
+                                            strokeStyle: '#b8c4d6',
+                                            lineWidth: 0,
+                                            hidden: false,
+                                            datasetIndex: 1,
+                                            index: 0,
+                                        },
+                                    ],
+                                },
+                                onClick: () => {},
+                            },
+                            tooltip: { callbacks: { label: context => `${context.dataset.label}: ${context.raw} transaksi` } },
                         },
                         scales: {
                             y: {

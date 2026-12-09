@@ -48,18 +48,24 @@
                         <h2>Hasil Tracking</h2>
                         @if ($transaksi)
                             @php
-                                $namaLayanan = $transaksi->detailTransaksi
+                                $detailTransaksi = $transaksi->detailTransaksi;
+                                $namaLayanan = $detailTransaksi
                                     ->map(fn ($detail) => $detail->paketLaundry?->nama_paket)
                                     ->filter()
                                     ->unique()
+                                    ->implode(', ');
+                                $beratQty = $detailTransaksi
+                                    ->groupBy(fn ($detail) => \App\Support\LaundryOptions::unitForPackage($detail->paketLaundry?->nama_paket, $detail->paketLaundry?->kategori))
+                                    ->map(fn ($details, $unit) => number_format((float) $details->sum('berat_qty'), $unit === 'pcs' ? 0 : 2, ',', '.').' '.$unit)
                                     ->implode(', ');
                                 $statusLabel = $stages[$currentKey] ?? ucfirst($transaksi->status_cucian);
                             @endphp
                             <div class="tracking-result-layout">
                                 <dl class="tracking-receipt-details">
-                                    <div><dt>Token Tracking</dt><dd class="tracking-token-value">{{ $tokenTracking }}</dd></div>
-                                    <div><dt>Nama Pelanggan</dt><dd>{{ $transaksi->pelanggan?->nama_pelanggan ?? '—' }}</dd></div>
+                                    <div><dt>No. Nota</dt><dd>{{ $transaksi->no_nota }}</dd></div>
+                                    <div><dt>Nama Pelanggan</dt><dd class="tracking-customer-name">{{ $transaksi->pelanggan?->nama_pelanggan ?? '—' }}</dd></div>
                                     <div><dt>Layanan</dt><dd>{{ $namaLayanan !== '' ? $namaLayanan : '—' }}</dd></div>
+                                    <div><dt>Berat / Qty</dt><dd>{{ $beratQty !== '' ? $beratQty : '—' }}</dd></div>
                                     <div><dt>Tanggal Masuk</dt><dd>{{ \App\Support\LaundryDateFormatter::format($transaksi->tanggal_masuk) }}</dd></div>
                                     <div><dt>Estimasi Selesai</dt><dd>{{ \App\Support\LaundryDateFormatter::format($transaksi->estimasi_selesai) }}</dd></div>
                                     <div><dt>Status saat ini</dt><dd class="tracking-current-status">{{ $statusLabel }}</dd></div>
@@ -126,7 +132,7 @@
                         <div class="tracking-history-heading">
                             <h2 id="tracking-history-title">Riwayat Status</h2>
                             @if ($transaksi)
-                                <span>{{ $tokenTracking }}</span>
+                                <span>{{ $transaksi->no_nota }}</span>
                             @endif
                         </div>
                         @if ($tokenTracking !== '' && ! $transaksi)

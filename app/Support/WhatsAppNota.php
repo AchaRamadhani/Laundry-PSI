@@ -35,8 +35,10 @@ class WhatsAppNota
         $rincianLayanan = $transaksi->detailTransaksi
             ->values()
             ->map(function ($detail, int $index): string {
-                $kategori = strtolower((string) $detail->paketLaundry?->kategori);
-                $unit = $kategori === 'satuan' ? 'pcs' : 'kg';
+                $unit = LaundryOptions::unitForPackage(
+                    $detail->paketLaundry?->nama_paket,
+                    $detail->paketLaundry?->kategori,
+                );
                 $jumlah = number_format((float) $detail->berat_qty, 2, ',', '.');
                 $jumlah = rtrim(rtrim($jumlah, '0'), ',');
                 $namaLayanan = $detail->paketLaundry?->nama_paket ?: 'Layanan laundry';

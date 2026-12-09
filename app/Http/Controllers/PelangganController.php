@@ -3,15 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
+use App\Models\StatusLaundry;
 use App\Models\Transaksi;
+use App\Support\CustomerActivity;
 use App\Support\LaundryOptions;
 use App\Support\LaundryPeriod;
+use App\Support\LaundryProgress;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -148,15 +151,32 @@ class PelangganController extends Controller
 
     public function destroy(Pelanggan $pelanggan): RedirectResponse
     {
-        if ($pelanggan->transaksi()->exists()) {
+        $berhasilDihapus = DB::transaction(function () use ($pelanggan): bool {
+            $pelangganTerkunci = Pelanggan::query()
+                ->whereKey($pelanggan->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $memilikiCucianAktif = $pelangganTerkunci->transaksi()
+                ->whereNotIn(DB::raw('LOWER(TRIM(status_cucian))'), ['selesai', 'diambil'])
+                ->exists();
+
+            if ($memilikiCucianAktif) {
+                return false;
+            }
+
+            $pelangganTerkunci->delete();
+
+            return true;
+        });
+
+        if (! $berhasilDihapus) {
             return redirect()->route('pelanggan.index')
-                ->with('error', 'Pelanggan tidak dapat dihapus karena memiliki riwayat transaksi.');
+                ->with('error', 'Pelanggan tidak dapat dihapus karena masih memiliki cucian aktif atau transaksi yang sedang berjalan.');
         }
 
-        $pelanggan->delete();
-
         return redirect()->route('pelanggan.index')
-            ->with('success', 'Data pelanggan berhasil dihapus.');
+            ->with('success', 'Data pelanggan berhasil dihapus. Nota dan riwayat cucian lama tetap tersimpan tanpa data pelanggan.');
     }
 
     public function aktivitas(): View
@@ -184,29 +204,56 @@ class PelangganController extends Controller
     }
 
     /**
-     * @return EloquentCollection<int, Transaksi>
+     * @return Collection<int, CustomerActivity>
      */
-    private function aktivitasTerbaru(Carbon $awalBulan, Carbon $akhirBulan): EloquentCollection
+    private function aktivitasTerbaru(Carbon $awalBulan, Carbon $akhirBulan): Collection
     {
-        return Transaksi::query()
-            ->with('pelanggan')
-            ->whereBetween('created_at', [
-                $awalBulan->copy()->startOfDay(),
-                $akhirBulan->copy()->endOfDay(),
+        $awalPeriode = $awalBulan->copy()->startOfDay();
+        $akhirPeriode = $akhirBulan->copy()->endOfDay();
+        $aktivitasStatus = StatusLaundry::query()
+            ->with('transaksi.pelanggan')
+            ->whereHas('transaksi.pelanggan')
+            ->whereBetween('waktu_status', [
+                $awalPeriode,
+                $akhirPeriode,
             ])
-            ->orderByDesc('created_at')
+            ->orderByDesc('waktu_status')
             ->limit(5)
             ->get()
-            ->map(function (Transaksi $transaksi): Transaksi {
-                $aktivitas = match (strtolower($transaksi->status_cucian)) {
+            ->map(function (StatusLaundry $status): CustomerActivity {
+                $transaksi = $status->transaksi;
+                $statusKey = LaundryProgress::normalizeStatus((string) $status->status);
+                $label = LaundryProgress::STAGES[$statusKey] ?? ucfirst($statusKey);
+                $aktivitas = match ($statusKey) {
+                    'antrean' => 'Transaksi cucian dibuat',
                     'selesai' => 'Pesanan selesai',
                     'diambil' => 'Cucian telah diambil',
-                    default => 'Transaksi cucian dibuat',
+                    default => 'Status cucian diperbarui: '.$label,
                 };
 
-                $transaksi->setAttribute('aktivitas', $aktivitas);
-
-                return $transaksi;
+                return new CustomerActivity(
+                    $transaksi?->pelanggan,
+                    $aktivitas,
+                    Carbon::parse($status->waktu_status)
+                );
             });
+
+        $aktivitasTanpaRiwayat = Transaksi::query()
+            ->with('pelanggan')
+            ->whereHas('pelanggan')
+            ->whereBetween('created_at', [$awalPeriode, $akhirPeriode])
+            ->whereDoesntHave('statusLaundry')
+            ->get()
+            ->map(fn (Transaksi $transaksi): CustomerActivity => new CustomerActivity(
+                $transaksi->pelanggan,
+                'Transaksi cucian dibuat',
+                $transaksi->created_at
+            ));
+
+        return $aktivitasStatus
+            ->concat($aktivitasTanpaRiwayat)
+            ->sortByDesc('created_at')
+            ->take(5)
+            ->values();
     }
 }

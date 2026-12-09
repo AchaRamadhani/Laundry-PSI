@@ -37,7 +37,7 @@
         </a>
 
         <section class="admin-login-notice admin-forgot-notice" role="note" aria-labelledby="forgot-info-title">
-            <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span>
+            <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="solid" /></span>
             <div class="admin-forgot-info-copy">
                 <strong id="forgot-info-title">Informasi</strong>
                 <ul>

@@ -8,6 +8,7 @@ use App\Models\Pelanggan;
 use App\Models\StatusLaundry;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Support\LaundryOptions;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Seeder;
@@ -264,9 +265,12 @@ class SegmentationCustomerSeeder extends Seeder
         $progressMinutes = $targetIndex * 45;
         $enteredAt = $this->entryTime($date, $invoice, $progressMinutes);
         $quantity = $order['qty'];
-        $total = $order['service'] === 'Express'
-            ? ceil($quantity / 3) * (float) $package->harga_mulai
-            : round($quantity * (float) $package->harga_mulai, 2);
+        $total = LaundryOptions::subtotalForPackage(
+            $package->nama_paket,
+            $package->kategori,
+            (float) $quantity,
+            (float) $package->harga_mulai,
+        );
         $isTaken = $order['status'] === 'diambil';
         $isPaid = $isTaken || ($order['status'] === 'selesai' && $index % 2 === 0) || $index % 4 === 0;
         $paymentMethod = $isPaid ? ($index % 2 === 0 ? 'tunai' : 'qris') : null;

@@ -107,6 +107,17 @@ final class LaundryProgress
         };
     }
 
+    /** @return list<string> */
+    public static function statusAliases(string $status): array
+    {
+        return match (self::normalizeStatus($status)) {
+            'antrean' => ['antrean', 'antrian'],
+            'diproses' => ['diproses', 'proses'],
+            'dikeringkan' => ['dikeringkan', 'pengeringan'],
+            default => [self::normalizeStatus($status)],
+        };
+    }
+
     private static function normalizeService(string $service): string
     {
         $service = mb_strtolower(trim($service));

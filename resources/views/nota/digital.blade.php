@@ -75,10 +75,10 @@
                         <thead><tr><th>Layanan</th><th>Berat / jumlah</th><th>Subtotal</th></tr></thead>
                         <tbody>
                             @forelse ($transaksi->detailTransaksi as $detail)
-                                @php($unit = strtolower($detail->paketLaundry?->kategori ?? '') === 'satuan' ? 'pcs' : 'kg')
+                                @php($unit = \App\Support\LaundryOptions::unitForPackage($detail->paketLaundry?->nama_paket, $detail->paketLaundry?->kategori))
                                 <tr>
                                     <td>{{ $detail->paketLaundry?->nama_paket ?? 'Layanan laundry' }}</td>
-                                    <td>{{ number_format((float) $detail->berat_qty, 2, ',', '.') }} {{ $unit }}</td>
+                                    <td>{{ number_format((float) $detail->berat_qty, $unit === 'pcs' ? 0 : 2, ',', '.') }} {{ $unit }}</td>
                                     <td>Rp {{ number_format((float) $detail->subtotal, 0, ',', '.') }}</td>
                                 </tr>
                             @empty

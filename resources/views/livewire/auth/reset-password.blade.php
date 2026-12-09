@@ -63,7 +63,7 @@
             </div>
 
             <section class="admin-login-notice admin-reset-requirements" id="reset-password-rules" role="note" aria-labelledby="reset-rules-title">
-                <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span>
+                <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="solid" /></span>
                 <div class="admin-reset-rules-copy">
                     <strong id="reset-rules-title">Ketentuan Password:</strong>
                     <ul>

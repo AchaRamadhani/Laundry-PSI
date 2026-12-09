@@ -97,7 +97,7 @@
             <section class="pelanggan-delete-modal" role="dialog" aria-modal="true" aria-labelledby="pelangganDeleteConfirmTitle" aria-describedby="pelangganDeleteConfirmDescription" tabindex="-1">
                 <img class="pelanggan-delete-modal-logo" src="{{ asset('images/logo-g-laundry.png') }}" alt="Logo G'Laundry">
                 <h2 id="pelangganDeleteConfirmTitle">Hapus data pelanggan?</h2>
-                <p class="pelanggan-delete-modal-description" id="pelangganDeleteConfirmDescription">Apakah Anda yakin ingin menghapus pelanggan ini?</p>
+                <p class="pelanggan-delete-modal-description" id="pelangganDeleteConfirmDescription">Profil pelanggan akan dihapus. Nota dan riwayat cucian lama tetap tersimpan. Penghapusan ditolak jika masih ada cucian aktif.</p>
                 <div class="pelanggan-delete-modal-identity">
                     <p>Nama pelanggan: <strong id="pelangganDeleteCustomerName"></strong></p>
                     <p>ID pelanggan: <strong id="pelangganDeleteCustomerId"></strong></p>
@@ -148,7 +148,7 @@
                         pendingForm = form;
                         pendingSubmitter = event.submitter || form.querySelector('button[type="submit"]');
                         const customerName = form.dataset.customerName || 'pelanggan ini';
-                        description.textContent = 'Apakah Anda yakin ingin menghapus pelanggan ini?';
+                        description.textContent = 'Profil pelanggan akan dihapus. Nota dan riwayat cucian lama tetap tersimpan. Penghapusan ditolak jika masih ada cucian aktif.';
                         customerNameLabel.textContent = customerName;
                         customerIdLabel.textContent = form.dataset.customerId || '—';
                         modal.hidden = false;

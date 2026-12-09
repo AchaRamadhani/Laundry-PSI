@@ -22,6 +22,6 @@ final class WhatsAppLink
             return null;
         }
 
-        return 'https://wa.me/'.$digits.'?text='.rawurlencode($message);
+        return 'https://web.whatsapp.com/send?phone='.$digits.'&text='.rawurlencode($message);
     }
 }

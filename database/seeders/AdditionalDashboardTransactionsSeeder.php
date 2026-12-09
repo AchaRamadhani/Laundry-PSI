@@ -8,6 +8,7 @@ use App\Models\Pelanggan;
 use App\Models\StatusLaundry;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Support\LaundryOptions;
 use App\Support\LaundryProgress;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -163,9 +164,12 @@ class AdditionalDashboardTransactionsSeeder extends Seeder
                 }
 
                 $quantity = (float) $record['qty'];
-                $total = $record['service'] === 'Express'
-                    ? ceil($quantity / 3) * (float) $package->harga_mulai
-                    : round($quantity * (float) $package->harga_mulai, 2);
+                $total = LaundryOptions::subtotalForPackage(
+                    $package->nama_paket,
+                    $package->kategori,
+                    $quantity,
+                    (float) $package->harga_mulai,
+                );
                 $method = $record['payment'] === 'lunas' ? $record['method'] : null;
 
                 if ($record['payment'] === 'lunas' && ! in_array($method, ['tunai', 'qris'], true)) {

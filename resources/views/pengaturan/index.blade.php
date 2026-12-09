@@ -44,35 +44,35 @@
                     <h2 id="settings-business-title">Informasi Laundry</h2>
                     <div class="settings-business-grid">
                         <label class="settings-field">
-                            <span>Informasi Laundry</span>
-                            <input name="laundry_name" value="{{ old('laundry_name', $settings->laundry_name ?? '') }}" placeholder="{{ $laundryName }}" maxlength="120">
+                            <span>Nama Laundry</span>
+                            <input name="laundry_name" value="{{ old('laundry_name', $settings->laundry_name ?: $laundryName) }}" maxlength="120">
                         </label>
                         <label class="settings-field">
                             <span>Nomor WhatsApp</span>
-                            <div class="settings-input-icon"><span class="settings-whatsapp-icon"><x-icons.whatsapp /></span><input name="whatsapp_number" value="{{ old('whatsapp_number', $settings->whatsapp_number ?? '') }}" placeholder="{{ $whatsappDisplay }}" maxlength="30" inputmode="tel"></div>
+                            <div class="settings-input-icon"><span class="settings-whatsapp-icon"><x-icons.whatsapp /></span><input name="whatsapp_number" value="{{ old('whatsapp_number', $settings->whatsapp_number ?: $whatsappDisplay) }}" maxlength="30" inputmode="tel"></div>
                         </label>
                         <label class="settings-field settings-field-wide">
                             <span>Alamat</span>
-                            <input name="address" value="{{ old('address', $settings->address ?? '') }}" placeholder="{{ $address }}" maxlength="500">
+                            <input name="address" value="{{ old('address', $settings->address ?: $address) }}" maxlength="500">
                         </label>
                         <div class="settings-hours settings-field-wide">
                             <span class="settings-field-label">Jadwal Operasional</span>
                             <div class="settings-hours-row settings-hours-schedule">
                                 <label class="settings-hour-field">
                                     <span>Jam Buka</span>
-                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="opening_time" value="{{ old('opening_time', substr($settings->opening_time ?: '07:00', 0, 5)) }}" placeholder="07:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><x-icons.ui name="clock" variant="outline" /></span>
+                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="opening_time" value="{{ old('opening_time', substr($settings->opening_time ?: '07:00', 0, 5)) }}" placeholder="07:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><span class="settings-timezone" aria-hidden="true">WITA</span></span>
                                 </label>
                                 <label class="settings-hour-field">
                                     <span>Mulai Istirahat</span>
-                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="break_start" value="{{ old('break_start', substr($settings->break_start ?: '12:00', 0, 5)) }}" placeholder="12:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><x-icons.ui name="clock" variant="outline" /></span>
+                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="break_start" value="{{ old('break_start', substr($settings->break_start ?: '12:00', 0, 5)) }}" placeholder="12:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><span class="settings-timezone" aria-hidden="true">WITA</span></span>
                                 </label>
                                 <label class="settings-hour-field">
                                     <span>Selesai Istirahat</span>
-                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="break_end" value="{{ old('break_end', substr($settings->break_end ?: '13:00', 0, 5)) }}" placeholder="13:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><x-icons.ui name="clock" variant="outline" /></span>
+                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="break_end" value="{{ old('break_end', substr($settings->break_end ?: '13:00', 0, 5)) }}" placeholder="13:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><span class="settings-timezone" aria-hidden="true">WITA</span></span>
                                 </label>
                                 <label class="settings-hour-field">
                                     <span>Jam Tutup</span>
-                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="closing_time" value="{{ old('closing_time', substr($settings->closing_time ?: '21:00', 0, 5)) }}" placeholder="21:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><x-icons.ui name="clock" variant="outline" /></span>
+                                    <span class="settings-time-control"><input class="settings-time-input" type="text" name="closing_time" value="{{ old('closing_time', substr($settings->closing_time ?: '21:00', 0, 5)) }}" placeholder="21:00" inputmode="text" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required><span class="settings-timezone" aria-hidden="true">WITA</span></span>
                                 </label>
                             </div>
                         </div>

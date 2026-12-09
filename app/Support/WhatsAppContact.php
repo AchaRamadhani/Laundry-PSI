@@ -31,7 +31,7 @@ class WhatsAppContact
             $digits = '62'.$digits;
         }
 
-        if ($digits === '') {
+        if (! preg_match('/^[1-9]\d{9,14}$/', $digits)) {
             $display = self::DEFAULT_ADMIN_NUMBER;
             $digits = '6283180758774';
         }

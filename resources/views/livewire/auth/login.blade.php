@@ -54,8 +54,8 @@
                     aria-describedby="login-password-error"
                 >
                 <button class="password-toggle" type="button" aria-label="Tampilkan password" aria-pressed="false" data-password-toggle>
-                    <x-icons.ui name="eye" variant="outline" class="eye-open" />
-                    <x-icons.ui name="eye-slash" variant="outline" class="eye-closed" />
+                    <span class="password-toggle-icon eye-open"><x-icons.ui name="eye" variant="outline" /></span>
+                    <span class="password-toggle-icon eye-closed" hidden><x-icons.ui name="eye-slash" variant="outline" /></span>
                 </button>
             </div>
             @error('password')
@@ -85,7 +85,7 @@
         </a>
 
         <div class="admin-login-notice" role="note">
-            <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="outline" /></span>
+            <span class="notice-icon" aria-hidden="true"><x-icons.ui name="information-circle" variant="solid" /></span>
             <p>Halaman ini hanya dapat diakses oleh admin/pemilik laundry.</p>
         </div>
     </div>
@@ -120,6 +120,8 @@
         });
 
         const passwordToggle = document.querySelector('[data-password-toggle]');
+        const eyeOpen = passwordToggle?.querySelector('.eye-open');
+        const eyeClosed = passwordToggle?.querySelector('.eye-closed');
 
         passwordToggle?.addEventListener('click', () => {
             const showPassword = passwordField.type === 'password';
@@ -127,6 +129,10 @@
             passwordToggle.setAttribute('aria-pressed', String(showPassword));
             passwordToggle.setAttribute('aria-label', showPassword ? 'Sembunyikan password' : 'Tampilkan password');
             passwordToggle.classList.toggle('is-visible', showPassword);
+            if (eyeOpen && eyeClosed) {
+                eyeOpen.hidden = showPassword;
+                eyeClosed.hidden = !showPassword;
+            }
         });
     </script>
 </x-layouts::auth.admin-login>

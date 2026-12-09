@@ -1,5 +1,6 @@
 <x-layouts::app :title="$paket ? 'Ubah Paket Laundry' : 'Tambah Paket Laundry'">
     @php($editing = $paket !== null)
+    @php($priceBasis = $paket ? \App\Support\LaundryOptions::priceBasisForPackage($paket->nama_paket, $paket->kategori) : 'kg')
 
     <div class="paket-modal-backdrop">
         <section class="paket-modal" role="dialog" aria-modal="true" aria-labelledby="paketModalTitle" tabindex="-1">
@@ -24,7 +25,7 @@
 
                 <label class="paket-modal-field">
                     <span>Nama Paket <b>*</b></span>
-                    <input type="text" name="nama_paket" value="{{ old('nama_paket', $paket?->nama_paket) }}" maxlength="255" placeholder="Contoh : Cuci Kering Premium" required autofocus>
+                    <input type="text" id="paketName" name="nama_paket" value="{{ old('nama_paket', $paket?->nama_paket) }}" maxlength="255" placeholder="Contoh : Cuci Kering Premium" required autofocus>
                 </label>
 
                 <label class="paket-modal-field paket-description-field">
@@ -37,6 +38,7 @@
                     <label class="paket-modal-field">
                         <span>Harga Mulai <b>*</b></span>
                         <span class="paket-price-input"><span>Rp</span><input type="number" name="harga_mulai" value="{{ old('harga_mulai', $paket?->harga_mulai) }}" min="0" max="9999999999" step="1" placeholder="Contoh : 15000" required></span>
+                        <small>Tarif dihitung per <span id="paketPriceBasis">{{ $priceBasis }}</span> sesuai jenis layanan.</small>
                     </label>
                     <div class="paket-modal-field">
                         <label id="paketDurationLabel" for="paketDurationTrigger">Durasi <b>*</b></label>
@@ -85,6 +87,18 @@
 
     <script>
         (() => {
+            const packageName = document.getElementById('paketName');
+            const priceBasis = document.getElementById('paketPriceBasis');
+            const updatePriceBasis = () => {
+                if (!packageName || !priceBasis) return;
+                const name = packageName.value.trim().toLocaleLowerCase('id-ID');
+                priceBasis.textContent = name.includes('express')
+                    ? '3 kg'
+                    : (name.includes('satuan') || name.includes('treatment') ? 'pcs' : 'kg');
+            };
+            packageName?.addEventListener('input', updatePriceBasis);
+            updatePriceBasis();
+
             const description = document.getElementById('paketDescription');
             const count = document.getElementById('paketDescriptionCount');
             const modal = document.querySelector('.paket-modal');

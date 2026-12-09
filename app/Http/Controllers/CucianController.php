@@ -10,6 +10,7 @@ use App\Models\Transaksi;
 use App\Support\LaundryDateFormatter;
 use App\Support\LaundryOptions;
 use App\Support\LaundryPeriod;
+use App\Support\LaundryProgress;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CucianController extends Controller
 {
@@ -67,41 +69,39 @@ class CucianController extends Controller
             ->whereRaw('LOWER(TRIM(status_cucian)) = ?', ['diambil'])
             ->count();
 
-        $statusRingkasan = (clone $periode)
+        $statusRingkasanMentah = (clone $periode)
             ->selectRaw('LOWER(TRIM(status_cucian)) as status_key, COUNT(*) as jumlah')
             ->groupBy(DB::raw('LOWER(TRIM(status_cucian))'))
-            ->orderBy('status_key')
-            ->get()
-            ->map(function (Transaksi $item) {
-                $statusKey = (string) $item->getAttribute('status_key');
+            ->get();
 
-                $item->setAttribute(
-                    'label',
-                    self::STATUS_LABELS[$statusKey]
-                        ?? ucfirst(str_replace('_', ' ', $statusKey))
-                );
+        $statusRingkasan = $statusRingkasanMentah
+            ->groupBy(fn ($item): string => LaundryProgress::normalizeStatus((string) $item->getAttribute('status_key')))
+            ->map(function ($items, string $statusKey) {
+                $item = (object) [
+                    'status_key' => $statusKey,
+                    'jumlah' => $items->sum(fn ($entry): int => (int) $entry->getAttribute('jumlah')),
+                ];
 
-                $item->setAttribute(
-                    'warna',
-                    self::STATUS_COLORS[$statusKey] ?? '#9aa4b4'
-                );
+                $item->label = self::STATUS_LABELS[$statusKey] ?? ucfirst(str_replace('_', ' ', $statusKey));
+                $item->warna = self::STATUS_COLORS[$statusKey] ?? '#9aa4b4';
 
                 return $item;
-            });
+            })
+            ->sortBy('status_key')
+            ->values();
 
         $totalStatus = (float) $statusRingkasan->sum('jumlah');
         $sudut = 0;
 
         foreach ($statusRingkasan as $item) {
-            $jumlah = (float) $item->getAttribute('jumlah');
-
-            $item->setAttribute('mulai', $sudut);
+            $jumlah = (float) $item->jumlah;
+            $item->mulai = $sudut;
 
             $sudut += $totalStatus > 0
                 ? ($jumlah / $totalStatus) * 360
                 : 0;
 
-            $item->setAttribute('akhir', $sudut);
+            $item->akhir = $sudut;
         }
 
         $query = (clone $periode)->with([
@@ -123,12 +123,7 @@ class CucianController extends Controller
 
         $status = strtolower(trim((string) $request->query('status', '')));
         if ($status !== '') {
-            $statusAliases = match ($status) {
-                'antrean' => ['antrean', 'antrian'],
-                'diproses' => ['diproses', 'proses'],
-                'dikeringkan' => ['dikeringkan', 'pengeringan'],
-                default => [$status],
-            };
+            $statusAliases = LaundryProgress::statusAliases($status);
             $query->whereIn(DB::raw('LOWER(TRIM(status_cucian))'), $statusAliases);
         }
 
@@ -232,7 +227,14 @@ class CucianController extends Controller
                 ->withInput();
         }
 
-        $transaksi = DB::transaction(function () use ($validated, $paket) {
+        $subtotal = LaundryOptions::subtotalForPackage(
+            $paket->nama_paket,
+            $paket->kategori,
+            (float) $validated['berat_qty'],
+            (float) $paket->harga_mulai,
+        );
+
+        $transaksi = DB::transaction(function () use ($validated, $paket, $subtotal) {
             /** @var Pelanggan $pelanggan */
             $pelanggan = ! empty($validated['pelanggan_id'])
                 ? Pelanggan::query()->findOrFail($validated['pelanggan_id'])
@@ -247,7 +249,7 @@ class CucianController extends Controller
                 'id_admin' => auth()->id(),
                 'tanggal_masuk' => $validated['tanggal_masuk'],
                 'estimasi_selesai' => $validated['estimasi_selesai'],
-                'total_harga' => $validated['total_harga'],
+                'total_harga' => $subtotal,
                 'status_cucian' => 'antrean',
                 'status_pembayaran' => $validated['status_pembayaran'],
                 'metode_pembayaran' => $validated['status_pembayaran'] === 'lunas'
@@ -260,7 +262,7 @@ class CucianController extends Controller
                 'no_nota' => $transaksi->no_nota,
                 'paket_laundry_id' => $paket->id,
                 'berat_qty' => $validated['berat_qty'],
-                'subtotal' => $validated['total_harga'],
+                'subtotal' => $subtotal,
             ]);
 
             StatusLaundry::create([
@@ -344,7 +346,7 @@ class CucianController extends Controller
         $this->normalizeDateInputs($request);
         $jumlahLayanan = count((array) $request->input('paket_laundry_id', []));
 
-        return $request->validate([
+        $validated = $request->validate([
             'pelanggan_id' => ['required', 'integer', 'exists:pelanggan,id'],
             'tanggal_masuk' => ['required', 'date_format:Y-m-d'],
             'estimasi_selesai' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:tanggal_masuk'],
@@ -369,6 +371,35 @@ class CucianController extends Controller
             'paket_laundry_id.*.exists' => 'Paket laundry yang dipilih tidak tersedia.',
             'berat_qty.*.gt' => 'Berat atau jumlah harus lebih besar dari nol.',
         ]);
+
+        $paketById = PaketLaundry::query()
+            ->whereIn('id', $validated['paket_laundry_id'])
+            ->get()
+            ->keyBy('id');
+
+        foreach ($validated['paket_laundry_id'] as $index => $paketId) {
+            $paket = $paketById->get($paketId);
+            $jumlah = (float) $validated['berat_qty'][$index];
+
+            if (! $paket) {
+                continue;
+            }
+
+            $unit = LaundryOptions::unitForPackage($paket->nama_paket, $paket->kategori);
+            if ($unit === 'kg' && $jumlah < 3) {
+                throw ValidationException::withMessages([
+                    "berat_qty.{$index}" => 'Berat cucian minimal 3 kg.',
+                ]);
+            }
+
+            if ($unit === 'pcs' && floor($jumlah) !== $jumlah) {
+                throw ValidationException::withMessages([
+                    "berat_qty.{$index}" => 'Jumlah cucian satuan harus berupa angka pcs utuh.',
+                ]);
+            }
+        }
+
+        return $validated;
     }
 
     /**
@@ -378,10 +409,8 @@ class CucianController extends Controller
     {
         $this->normalizeDateInputs($request);
         $noTelp = preg_replace('/\D+/', '', (string) $request->input('no_telp', '')) ?? '';
-        $totalHarga = preg_replace('/\D+/', '', (string) $request->input('total_harga', '')) ?? '';
         $request->merge([
             'no_telp' => $noTelp,
-            'total_harga' => $totalHarga,
         ]);
 
         $layanan = (string) $request->input('layanan', '');
@@ -411,7 +440,6 @@ class CucianController extends Controller
             'berat_qty' => $aturanJumlah,
             'tanggal_masuk' => ['required', 'date_format:Y-m-d'],
             'estimasi_selesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal_masuk'],
-            'total_harga' => ['required', 'integer', 'min:1', 'max:9999999999'],
             'status_pembayaran' => ['required', Rule::in(['lunas', 'belum_lunas'])],
             'metode_pembayaran' => ['nullable', 'required_if:status_pembayaran,lunas', Rule::in(['tunai', 'qris'])],
             'catatan' => ['nullable', 'string', 'max:2000'],
@@ -431,9 +459,6 @@ class CucianController extends Controller
             'estimasi_selesai.required' => 'Tanggal estimasi selesai wajib diisi.',
             'estimasi_selesai.date_format' => 'Estimasi selesai harus mengikuti format tanggal yang dipilih pada Pengaturan.',
             'estimasi_selesai.after_or_equal' => 'Estimasi selesai tidak boleh sebelum tanggal masuk.',
-            'total_harga.required' => 'Total harga wajib diisi.',
-            'total_harga.integer' => 'Total harga harus berupa angka rupiah tanpa desimal.',
-            'total_harga.min' => 'Total harga harus lebih besar dari nol.',
             'status_pembayaran.required' => 'Pilih status pembayaran.',
             'status_pembayaran.in' => 'Status pembayaran yang dipilih tidak valid.',
             'metode_pembayaran.required_if' => 'Pilih metode pembayaran jika transaksi sudah lunas.',
@@ -486,7 +511,13 @@ class CucianController extends Controller
         $total = 0;
         foreach ($validated['paket_laundry_id'] as $index => $paketId) {
             $jumlah = (float) $validated['berat_qty'][$index];
-            $subtotal = round((float) $paket->get($paketId)->harga_mulai * $jumlah, 2);
+            $selectedPackage = $paket->get($paketId);
+            $subtotal = LaundryOptions::subtotalForPackage(
+                $selectedPackage->nama_paket,
+                $selectedPackage->kategori,
+                $jumlah,
+                (float) $selectedPackage->harga_mulai,
+            );
 
             DetailTransaksi::create([
                 'no_nota' => $transaksi->no_nota,
@@ -529,51 +560,52 @@ class CucianController extends Controller
 
         $aktivitas = DB::table('status_laundry')
             ->join('transaksi', 'status_laundry.no_nota', '=', 'transaksi.no_nota')
-            ->join('pelanggan', 'transaksi.pelanggan_id', '=', 'pelanggan.id')
+            ->leftJoin('pelanggan', 'transaksi.pelanggan_id', '=', 'pelanggan.id')
             ->whereBetween('status_laundry.waktu_status', [$awalPeriode, $akhirPeriode])
             ->select(
                 'status_laundry.status',
                 'status_laundry.catatan_status',
                 'status_laundry.waktu_status',
                 'transaksi.no_nota',
-                'pelanggan.nama_pelanggan'
+                DB::raw("COALESCE(pelanggan.nama_pelanggan, 'Pelanggan dihapus') as nama_pelanggan")
             )
             ->orderByDesc('status_laundry.waktu_status')
             ->limit(5)
             ->get();
 
-        if ($aktivitas->isEmpty()) {
-            return DB::table('transaksi')
-                ->join('pelanggan', 'transaksi.pelanggan_id', '=', 'pelanggan.id')
-                ->whereBetween('transaksi.created_at', [$awalPeriode, $akhirPeriode])
-                ->select(
-                    'transaksi.status_cucian as status',
-                    'transaksi.created_at as waktu_status',
-                    'transaksi.no_nota',
-                    'pelanggan.nama_pelanggan'
-                )
-                ->orderByDesc('transaksi.created_at')
-                ->limit(5)
-                ->get()
-                ->map(function ($item) {
-                    $status = strtolower($item->status);
-                    $item->label = 'Data cucian tercatat';
-                    $item->status_label = self::STATUS_LABELS[$status] ?? ucfirst($status);
-                    $item->warna = self::STATUS_COLORS[$status] ?? '#4b91ed';
+        $transaksiTanpaRiwayat = DB::table('transaksi')
+            ->leftJoin('pelanggan', 'transaksi.pelanggan_id', '=', 'pelanggan.id')
+            ->whereBetween('transaksi.created_at', [$awalPeriode, $akhirPeriode])
+            ->orderByDesc('transaksi.created_at')
+            ->whereNotExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('status_laundry')
+                    ->whereColumn('status_laundry.no_nota', 'transaksi.no_nota');
+            })
+            ->select(
+                'transaksi.status_cucian as status',
+                'transaksi.created_at as waktu_status',
+                'transaksi.no_nota',
+                DB::raw("COALESCE(pelanggan.nama_pelanggan, 'Pelanggan dihapus') as nama_pelanggan")
+            )
+            ->limit(5)
+            ->get()
+            ->each(fn ($item) => $item->is_creation_fallback = true);
 
-                    return $item;
-                });
-        }
+        return $aktivitas
+            ->concat($transaksiTanpaRiwayat)
+            ->sortByDesc(fn ($item) => Carbon::parse($item->waktu_status)->timestamp)
+            ->take(5)
+            ->map(function ($item) {
+                $status = LaundryProgress::normalizeStatus((string) $item->status);
+                $item->label = ! empty($item->is_creation_fallback) || $status === 'antrean'
+                    ? 'Data cucian baru ditambahkan'
+                    : 'Status cucian diperbarui';
+                $item->status_label = self::STATUS_LABELS[$status] ?? ucfirst(str_replace('_', ' ', $status));
+                $item->warna = self::STATUS_COLORS[$status] ?? '#4b91ed';
 
-        return $aktivitas->map(function ($item) {
-            $status = strtolower($item->status);
-            $item->label = in_array($status, ['antrean', 'antrian'], true)
-                ? 'Data cucian baru ditambahkan'
-                : 'Status cucian diperbarui';
-            $item->status_label = self::STATUS_LABELS[$status] ?? ucfirst($status);
-            $item->warna = self::STATUS_COLORS[$status] ?? '#4b91ed';
-
-            return $item;
-        });
+                return $item;
+            })
+            ->values();
     }
 }

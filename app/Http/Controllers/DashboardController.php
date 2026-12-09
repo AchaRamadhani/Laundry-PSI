@@ -163,7 +163,7 @@ class DashboardController extends Controller
             ];
         });
 
-        $totalTahapOperasional = $dataTahapOperasional->sum('jumlah');
+        $totalTransaksiOperasional = (clone $transaksiTahap)->count();
 
         // Grafik pendapatan harian, termasuk tanggal dengan pendapatan nol
         $driver = DB::connection()->getDriverName();
@@ -277,7 +277,7 @@ class DashboardController extends Controller
             'dataStatus',
             'totalStatus',
             'dataTahapOperasional',
-            'totalTahapOperasional',
+            'totalTransaksiOperasional',
             'hariIni',
             'tanggalOperasional',
             'statusFilter',

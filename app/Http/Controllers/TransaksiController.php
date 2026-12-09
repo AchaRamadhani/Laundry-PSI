@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Transaksi;
 use App\Support\LaundryOptions;
 use App\Support\LaundryPeriod;
+use App\Support\LaundryProgress;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -50,41 +51,39 @@ class TransaksiController extends Controller
         $totalPendapatan = (float) (clone $periode)->sum('total_harga');
         $rataRata = $totalTransaksi ? $totalPendapatan / $totalTransaksi : 0;
 
-        $statusRingkasan = (clone $periode)
+        $statusRingkasanMentah = (clone $periode)
             ->selectRaw('LOWER(TRIM(status_cucian)) as status_key, COUNT(*) as jumlah')
             ->groupBy(DB::raw('LOWER(TRIM(status_cucian))'))
-            ->orderBy('status_key')
-            ->get()
-            ->map(function (Transaksi $item) {
-                $statusKey = (string) $item->getAttribute('status_key');
+            ->get();
 
-                $item->setAttribute(
-                    'label',
-                    self::STATUS_LABELS[$statusKey]
-                        ?? ucfirst(str_replace('_', ' ', $statusKey))
-                );
+        $statusRingkasan = $statusRingkasanMentah
+            ->groupBy(fn ($item): string => LaundryProgress::normalizeStatus((string) $item->getAttribute('status_key')))
+            ->map(function ($items, string $statusKey) {
+                $item = (object) [
+                    'status_key' => $statusKey,
+                    'jumlah' => $items->sum(fn ($entry): int => (int) $entry->getAttribute('jumlah')),
+                ];
 
-                $item->setAttribute(
-                    'warna',
-                    self::STATUS_COLORS[$statusKey] ?? '#9aa4b4'
-                );
+                $item->label = self::STATUS_LABELS[$statusKey] ?? ucfirst(str_replace('_', ' ', $statusKey));
+                $item->warna = self::STATUS_COLORS[$statusKey] ?? '#9aa4b4';
 
                 return $item;
-            });
+            })
+            ->sortBy('status_key')
+            ->values();
 
         $totalStatus = (float) $statusRingkasan->sum('jumlah');
         $sudut = 0;
 
         foreach ($statusRingkasan as $item) {
-            $jumlah = (float) $item->getAttribute('jumlah');
-
-            $item->setAttribute('mulai', $sudut);
+            $jumlah = (float) $item->jumlah;
+            $item->mulai = $sudut;
 
             $sudut += $totalStatus > 0
                 ? ($jumlah / $totalStatus) * 360
                 : 0;
 
-            $item->setAttribute('akhir', $sudut);
+            $item->akhir = $sudut;
         }
 
         $search = trim((string) $request->query('search', ''));
@@ -203,12 +202,7 @@ class TransaksiController extends Controller
 
         $status = strtolower(trim((string) $request->query('status', '')));
         if ($status !== '') {
-            $aliases = match ($status) {
-                'antrean' => ['antrean', 'antrian'],
-                'diproses' => ['diproses', 'proses'],
-                'dikeringkan' => ['dikeringkan', 'pengeringan'],
-                default => [$status],
-            };
+            $aliases = LaundryProgress::statusAliases($status);
             $query->whereIn(DB::raw('LOWER(TRIM(status_cucian))'), $aliases);
         }
 

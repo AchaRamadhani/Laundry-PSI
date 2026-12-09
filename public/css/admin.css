@@ -735,7 +735,7 @@ html { min-height: 100%; background: #e7e3e3; }
 .pelanggan-table-panel { display: flex; min-width: 0; min-height: 390px; flex-direction: column; padding: 7px; }
 .pelanggan-filters { display: grid; grid-template-columns: minmax(150px, 1.35fr) minmax(85px, .62fr) minmax(112px, .72fr) 65px 78px; gap: 5px; margin-bottom: 7px; }
 .pelanggan-search, .pelanggan-month, .pelanggan-filters > select { display: flex; width: 100%; min-width: 0; height: 27px; align-items: center; gap: 6px; padding: 0 7px; color: #343a48; border: 1px solid #d9dce3; border-radius: 4px; background: #fff; font: inherit; font-size: 7px; }
-.pelanggan-search svg, .pelanggan-month svg { width: 13px; height: 13px; flex: 0 0 13px; fill: none; stroke: #293573; stroke-linecap: round; stroke-width: 1.8; }
+.pelanggan-search > .ui-icon, .pelanggan-month > .ui-icon { width: 13px; height: 13px; flex: 0 0 13px; fill: none; stroke: #293573; stroke-linecap: round; stroke-width: 1.8; }
 .pelanggan-search input, .pelanggan-month input { width: 100%; min-width: 0; padding: 0; color: #424958; border: 0; outline: 0; background: transparent; font: inherit; font-size: 7px; }
 .pelanggan-search input::placeholder { color: #a7abb4; }
 .pelanggan-month input { cursor: pointer; }
@@ -1177,8 +1177,8 @@ html { min-height: 100%; background: #e7e3e3; }
 .settings-hour-field input { width: 100%; min-width: 0; min-height: 30px; padding: 6px 7px; color: #181b21; border: 1px solid #d2d3d8; border-radius: 7px; outline: 0; background: #fff; font: inherit; font-size: 9px; }
 .settings-hour-field input:focus { border-color: #78a2ff; box-shadow: 0 0 0 2px rgb(8 70 233 / 8%); }
 .settings-time-control { position: relative; display: block; min-width: 0; }
-.settings-hour-field .settings-time-control input.settings-time-input { padding-right: 34px; font-variant-numeric: tabular-nums; }
-.settings-time-control > svg { position: absolute; top: 50%; right: 11px; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: #475569; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; pointer-events: none; }
+.settings-hour-field .settings-time-control input.settings-time-input { padding-right: 48px; font-variant-numeric: tabular-nums; }
+.settings-timezone { position: absolute; top: 50%; right: 11px; transform: translateY(-50%); color: #475569; font-size: 10px; font-weight: 600; letter-spacing: .02em; pointer-events: none; }
 .settings-hours-separator { color: #2b2d34; font-size: 9px; }
 .settings-field textarea { min-height: 66px; resize: vertical; line-height: 1.35; }
 .settings-field > small { color: #737b8a; font-size: 8px; }
@@ -2377,13 +2377,13 @@ html { min-height: 100%; background: #e7e3e3; }
 }
 
 .admin-main .settings-page .settings-password-wrap button {
-    color: transparent;
+    color: #7b8496;
     font-size: 0 !important;
     line-height: 0;
 }
 
 .admin-main .settings-page .settings-password-wrap button::before {
-    display: block;
+    display: none;
     width: 18px;
     height: 18px;
     background-repeat: no-repeat;
@@ -2399,6 +2399,8 @@ html { min-height: 100%; background: #e7e3e3; }
 .admin-main .settings-page .settings-password-wrap input[type="password"] + button::before {
     background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%2367738a'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%203l18%2018'/%3E%3Cpath%20d='M10.6%2010.6a2%202%200%200%200%202.8%202.8'/%3E%3Cpath%20d='M9.9%205.1A10.9%2010.9%200%200%201%2012%204.9c5.6%200%209.7%204.1%2010.6%207.1a11.8%2011.8%200%200%201-3.4%204.7M6.6%206.6C4.4%208%203%2010.2%202.3%2012c.7%202.2%203.9%207.1%209.7%207.1%201.2%200%202.3-.2%203.3-.6'/%3E%3C/svg%3E");
 }
+
+.admin-main .settings-page .settings-password-wrap button svg[hidden] { display: none !important; }
 
 /* Form Pelanggan mengikuti dialog pada prototipe, hanya di route form Pelanggan. */
 .admin-main .pelanggan-form-overlay {
@@ -2833,7 +2835,7 @@ html { min-height: 100%; background: #e7e3e3; }
     border-radius: 6px;
 }
 
-.admin-main .pelanggan-page .pelanggan-filters .pelanggan-month svg {
+.admin-main .pelanggan-page .pelanggan-filters .pelanggan-month > .ui-icon {
     position: absolute;
     z-index: 1;
     top: 50%;
@@ -3600,7 +3602,7 @@ html { min-height: 100%; background: #e7e3e3; }
 .admin-main :is(.dashboard-period, .chart-period-select, .dashboard-status-filter) > .period-chevron,
 .admin-main :is(.chart-period-select, .dashboard-status-filter) > svg { display: none; }
 .admin-main :is(.cucian-month-field, .transaksi-month-field, .update-status-month, .pelanggan-month) > .admin-select-control .admin-select-trigger {
-    padding: 0 31px 0 34px;
+    padding: 0 25px 0 34px;
     font-size: 13px;
 }
 .admin-main :is(.cucian-month-field, .transaksi-month-field, .update-status-month, .pelanggan-month)::after { display: none; }
@@ -4050,8 +4052,7 @@ html { min-height: 100%; background: #e7e3e3; }
 .admin-main .activity-item time,
 .admin-main .transaksi-activity-item time,
 .admin-main .pelanggan-activity-item time { color: #626f86; font-size: 13px !important; font-variant-numeric: tabular-nums; font-weight: 500; line-height: 1.4; white-space: nowrap; }
-.admin-main :is(.cucian-reset, .transaksi-reset, .pelanggan-reset-button) > .ui-icon { width: 15px; height: 15px; }
-.admin-main .update-status-reset-button > .ui-icon { width: 16px; height: 16px; }
+.admin-main :is(.cucian-reset, .transaksi-reset, .pelanggan-reset-button, .paket-reset-button, .update-status-reset-button) > .ui-icon { width: 15px; height: 15px; }
 .admin-main .cucian-list-panel > .cucian-reset,
 .admin-main .transaksi-table-panel > .transaksi-reset {
     box-sizing: border-box;
@@ -4064,7 +4065,7 @@ html { min-height: 100%; background: #e7e3e3; }
     justify-content: center;
     white-space: nowrap;
 }
-.admin-main :is(.cucian-reset, .transaksi-reset, .pelanggan-reset-button) > svg {
+.admin-main :is(.cucian-reset, .transaksi-reset, .pelanggan-reset-button, .paket-reset-button, .update-status-reset-button) > svg {
     display: block;
     width: 15px !important;
     height: 15px !important;

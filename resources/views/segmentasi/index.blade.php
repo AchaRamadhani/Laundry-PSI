@@ -2,7 +2,7 @@
     <div class="segmentasi-page">
         <section class="segmentasi-heading">
             <h1>Segmentasi Pelanggan</h1>
-            <p>Kenali pola pelanggan dan jaga hubungan tetap dekat.</p>
+            <p>Kenali nilai dan aktivitas pelanggan melalui analisis Recency, Frequency, dan Monetary (RFM).</p>
         </section>
 
         <section class="segmentasi-metrics" aria-label="Ringkasan segmen pelanggan">
@@ -17,22 +17,22 @@
             <div class="segment-groups">
                 <article class="segment-group-card loyal">
                     <span class="segment-group-icon"><x-icons.ui name="star" variant="solid" /></span>
-                    <div><h3>Loyal</h3><p>Pelanggan dengan 6 atau lebih transaksi dalam 90 hari terakhir dan transaksi dalam 30 hari terakhir.</p><strong>{{ number_format($pelangganLoyal, 0, ',', '.') }} <small>Pelanggan</small></strong></div>
+                    <div><h3>Loyal</h3><p>Skor R, F, dan M masing-masing 4–5: transaksi relatif baru, sering, dan bernilai tinggi.</p><strong>{{ number_format($pelangganLoyal, 0, ',', '.') }} <small>Pelanggan</small></strong></div>
                 </article>
                 <article class="segment-group-card potential">
                     <span class="segment-group-icon"><x-icons.ui name="chart-bar" variant="solid" /></span>
-                    <div><h3>Potensial</h3><p>Pelanggan yang masih bertransaksi dalam 60 hari terakhir, tetapi belum masuk kelompok loyal.</p><strong>{{ number_format($pelangganPotensial, 0, ',', '.') }} <small>Pelanggan</small></strong></div>
+                    <div><h3>Potensial</h3><p>Skor R minimal 3 dan total skor RFM minimal 9, tetapi belum memenuhi kriteria Loyal.</p><strong>{{ number_format($pelangganPotensial, 0, ',', '.') }} <small>Pelanggan</small></strong></div>
                 </article>
                 <article class="segment-group-card inactive">
                     <span class="segment-group-icon"><x-icons.ui name="bell-alert" variant="solid" /></span>
-                    <div><h3>Kurang Aktif</h3><p>Pelanggan yang pernah bertransaksi, tetapi tidak bertransaksi dalam 60 hari terakhir.</p><strong>{{ number_format($pelangganKurangAktif, 0, ',', '.') }} <small>Pelanggan</small></strong></div>
+                    <div><h3>Kurang Aktif</h3><p>Skor RFM belum masuk kelompok Loyal atau Potensial; perlu ditinjau untuk aktivasi.</p><strong>{{ number_format($pelangganKurangAktif, 0, ',', '.') }} <small>Pelanggan</small></strong></div>
                 </article>
             </div>
         </section>
 
         <section class="segment-customer-panel">
             <div class="segment-table-heading">
-                <div><h2>Pelanggan {{ $segmen ? ucfirst(str_replace('-', ' ', $segmen)) : 'Semua Segmen' }}</h2><p>Segmentasi dihitung dari frekuensi transaksi dan aktivitas terbaru.</p></div>
+                <div><h2>Pelanggan {{ $segmen ? ucfirst(str_replace('-', ' ', $segmen)) : 'Semua Segmen' }}</h2><p>Skor 1–5 berbasis kuintil pelanggan. R = kebaruan transaksi, F = jumlah transaksi, M = nilai transaksi; F dan M dihitung untuk 90 hari terakhir.</p></div>
                 <form action="{{ route('segmentasi.index') }}" method="GET" class="segment-table-filters">
                     <label class="segment-search"><x-icons.ui name="magnifying-glass" variant="outline" /><input type="search" name="search" value="{{ $search }}" placeholder="Cari pelanggan..." aria-label="Cari pelanggan"></label>
                     <label class="sr-only" for="filter-segmen">Semua segmen</label>
@@ -43,15 +43,16 @@
 
             <div class="cucian-table-scroll segment-table-scroll">
                 <table class="segment-customer-table">
-                    <thead><tr><th>Nama Pelanggan</th><th>No. Telp</th><th>Lama Menjadi Pelanggan</th><th>Jumlah Transaksi</th><th>Transaksi Terakhir</th><th>Segmen</th><th>Aksi</th></tr></thead>
+                    <thead><tr><th>Nama Pelanggan</th><th>No. Telp</th><th>Transaksi Terakhir (R)</th><th>Frekuensi 90 Hari (F)</th><th>Nilai Transaksi 90 Hari (M)</th><th>Skor RFM</th><th>Segmen</th><th>Aksi</th></tr></thead>
                     <tbody>
                         @forelse ($pelanggan as $item)
                             <tr>
                                 <td class="segment-customer-name"><a href="{{ route('pelanggan.show', $item) }}">{{ $item->nama_pelanggan }}</a></td>
                                 <td class="segment-phone">{{ $item->no_telp }}</td>
-                                <td>{{ $item->lama_menjadi_pelanggan }}</td>
-                                <td>{{ number_format($item->jumlah_transaksi, 0, ',', '.') }}</td>
                                 <td>{{ \App\Support\LaundryDateFormatter::format($item->transaksi_terakhir) }}</td>
+                                <td>{{ number_format((int) $item->frequency_90_days, 0, ',', '.') }}</td>
+                                <td>Rp {{ number_format((float) $item->monetary_90_days, 0, ',', '.') }}</td>
+                                <td title="Recency {{ $item->rfm_recency_score }}, Frequency {{ $item->rfm_frequency_score }}, Monetary {{ $item->rfm_monetary_score }}">{{ $item->rfm_score_label }}</td>
                                 <td><span class="segment-pill {{ $item->segment_key }}">{{ $item->segment_label }}</span></td>
                                 <td class="segment-contact-cell">
                                     @if ($item->whatsapp_url)
@@ -62,7 +63,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="segment-table-empty">@if ($jumlahPelanggan === 0)Belum ada data pelanggan untuk disegmentasikan.@else Tidak ada pelanggan yang cocok dengan pencarian atau segmen ini.@endif</td></tr>
+                            <tr><td colspan="8" class="segment-table-empty">@if ($jumlahPelanggan === 0)Belum ada data pelanggan untuk disegmentasikan.@else Tidak ada pelanggan yang cocok dengan pencarian atau segmen ini.@endif</td></tr>
                         @endforelse
                     </tbody>
                 </table>

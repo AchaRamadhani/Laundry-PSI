@@ -52,12 +52,7 @@ class UpdateStatusController extends Controller
             ->get()
             ->keyBy('status_key');
         $statusCards = collect(self::STEPS)->map(function ($label, $key) use ($jumlahStatus) {
-            $aliases = match ($key) {
-                'antrean' => ['antrean', 'antrian'],
-                'diproses' => ['diproses', 'proses'],
-                'dikeringkan' => ['dikeringkan', 'pengeringan'],
-                default => [$key],
-            };
+            $aliases = LaundryProgress::statusAliases($key);
             $jumlah = collect($aliases)->sum(fn ($alias) => (int) ($jumlahStatus->get($alias)->jumlah ?? 0));
 
             return (object) [
@@ -84,12 +79,7 @@ class UpdateStatusController extends Controller
 
         $statusFilter = strtolower(trim((string) $request->query('status', '')));
         if ($statusFilter !== '') {
-            $aliases = match ($statusFilter) {
-                'antrean' => ['antrean', 'antrian'],
-                'diproses' => ['diproses', 'proses'],
-                'dikeringkan' => ['dikeringkan', 'pengeringan'],
-                default => [$statusFilter],
-            };
+            $aliases = LaundryProgress::statusAliases($statusFilter);
             $query->whereIn(DB::raw('LOWER(TRIM(status_cucian))'), $aliases);
         }
 
@@ -254,12 +244,7 @@ class UpdateStatusController extends Controller
 
     private function normalisasiStatus(string $status): string
     {
-        return match (strtolower(trim($status))) {
-            'antrian' => 'antrean',
-            'proses' => 'diproses',
-            'pengeringan' => 'dikeringkan',
-            default => strtolower(trim($status)),
-        };
+        return LaundryProgress::normalizeStatus($status);
     }
 
     /**
@@ -272,24 +257,22 @@ class UpdateStatusController extends Controller
 
         $riwayat = DB::table('status_laundry')
             ->join('transaksi', 'status_laundry.no_nota', '=', 'transaksi.no_nota')
-            ->join('pelanggan', 'transaksi.pelanggan_id', '=', 'pelanggan.id')
+            ->leftJoin('pelanggan', 'transaksi.pelanggan_id', '=', 'pelanggan.id')
             ->leftJoin('users', 'status_laundry.id_admin', '=', 'users.id')
             ->whereBetween('status_laundry.waktu_status', [$awalPeriode, $akhirPeriode])
             ->select(
                 'status_laundry.no_nota', 'status_laundry.status',
                 'status_laundry.catatan_status', 'status_laundry.waktu_status',
-                'pelanggan.nama_pelanggan', 'users.name as admin_name'
+                DB::raw("COALESCE(pelanggan.nama_pelanggan, 'Pelanggan dihapus') as nama_pelanggan"),
+                'users.name as admin_name'
             )
             ->orderByDesc('status_laundry.waktu_status')
             ->limit(4)
             ->get();
 
-        if ($riwayat->isNotEmpty()) {
-            return $riwayat;
-        }
-
-        return Transaksi::query()->with('pelanggan')
+        $transaksiTanpaRiwayat = Transaksi::query()->with('pelanggan')
             ->whereBetween('created_at', [$awalPeriode, $akhirPeriode])
+            ->whereDoesntHave('statusLaundry')
             ->orderByDesc('created_at')->limit(4)->get()
             ->map(fn ($item) => (object) [
                 'no_nota' => $item->no_nota,
@@ -299,5 +282,11 @@ class UpdateStatusController extends Controller
                 'nama_pelanggan' => $item->pelanggan->nama_pelanggan ?? 'Pelanggan dihapus',
                 'admin_name' => 'Admin',
             ]);
+
+        return $riwayat
+            ->concat($transaksiTanpaRiwayat)
+            ->sortByDesc(fn ($item) => Carbon::parse($item->waktu_status)->timestamp)
+            ->take(4)
+            ->values();
     }
 }

@@ -23,7 +23,7 @@
                 <label class="sr-only" for="paket-status-filter">Semua status</label>
                 <select id="paket-status-filter" name="status"><option value="">Semua Status</option><option value="aktif" @selected($status === 'aktif')>Aktif</option><option value="nonaktif" @selected($status === 'nonaktif')>Nonaktif</option></select>
                 <button class="paket-filter-button" type="submit"><x-icons.ui name="funnel" variant="solid" />Filter</button>
-                <a class="paket-reset-button" href="{{ route('paket-laundry.index') }}">Reset</a>
+                <a class="paket-reset-button" href="{{ route('paket-laundry.index') }}" aria-label="Reset semua filter"><x-icons.ui name="arrow-path" variant="outline" />Reset</a>
             </form>
         </div>
 
@@ -33,8 +33,7 @@
                     @forelse ($paketLaundry as $paket)
                         @php
                             $kategoriKey = strtolower($paket->kategori);
-                        $namaPaketKey = strtolower($paket->nama_paket);
-                        $unitHarga = str_contains($kategoriKey, 'satuan') || $namaPaketKey === 'treatment' ? 'pcs' : '3 kg';
+                            $unitHarga = \App\Support\LaundryOptions::priceBasisForPackage($paket->nama_paket, $paket->kategori);
                             $iconTone = str_contains(strtolower($paket->nama_paket), 'setrika') ? 'orange' : (str_contains(strtolower($paket->nama_paket), 'bayi') ? 'pink' : (str_contains(strtolower($paket->nama_paket), 'express') ? 'blue' : (str_contains($kategoriKey, 'khusus') ? 'purple' : 'blue')));
                             $iconName = str_contains(strtolower($paket->nama_paket), 'setrika') ? 'iron' : (str_contains(strtolower($paket->nama_paket), 'bayi') ? 'sparkles' : (str_contains(strtolower($paket->nama_paket), 'express') ? 'clock' : (str_contains($kategoriKey, 'kilo') ? 'arrow-path-rounded-square' : 'beaker')));
                             $isActive = strtolower($paket->status) === 'aktif';

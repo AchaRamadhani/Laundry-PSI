@@ -63,12 +63,12 @@
     @foreach ($transaksi->detailTransaksi as $index => $detail)
         @php
             $rowY = $rowsStart + ($index * $rowHeight);
-            $unit = strtolower($detail->paketLaundry?->kategori ?? '') === 'satuan' ? 'pcs' : 'kg';
+            $unit = \App\Support\LaundryOptions::unitForPackage($detail->paketLaundry?->nama_paket, $detail->paketLaundry?->kategori);
             $serviceName = $detail->paketLaundry?->nama_paket ?? 'Layanan laundry';
         @endphp
         <rect x="50" y="{{ $rowY }}" width="660" height="{{ $rowHeight }}" rx="8" fill="{{ $index % 2 === 0 ? '#ffffff' : '#f8fbff' }}"/>
         <text x="66" y="{{ $rowY + 23 }}" fill="#172033" font-family="Arial, sans-serif" font-size="14" font-weight="700">{{ \Illuminate\Support\Str::limit($serviceName, 37) }}</text>
-        <text x="440" y="{{ $rowY + 23 }}" fill="#34425a" font-family="Arial, sans-serif" font-size="13">{{ number_format((float) $detail->berat_qty, 2, ',', '.') }} {{ $unit }}</text>
+        <text x="440" y="{{ $rowY + 23 }}" fill="#34425a" font-family="Arial, sans-serif" font-size="13">{{ number_format((float) $detail->berat_qty, $unit === 'pcs' ? 0 : 2, ',', '.') }} {{ $unit }}</text>
         <text x="690" y="{{ $rowY + 23 }}" fill="#172033" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="end">Rp {{ number_format((float) $detail->subtotal, 0, ',', '.') }}</text>
         <line x1="66" y1="{{ $rowY + 39 }}" x2="694" y2="{{ $rowY + 39 }}" stroke="#e6ebf2"/>
     @endforeach

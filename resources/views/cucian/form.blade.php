@@ -94,19 +94,25 @@
                 <div class="form-section-heading"><span>02</span><div><h2>Layanan Laundry</h2><p>Pilih satu atau beberapa layanan. Harga dihitung dari harga paket dan berat/jumlah.</p></div></div>
                 <div id="cucianDetailRows" class="cucian-detail-rows">
                     @foreach ($selectedPackages as $index => $selectedPackage)
+                        @php
+                            $selectedPackageModel = $paketLaundry->firstWhere('id', $selectedPackage);
+                            $selectedPackageUnit = $selectedPackageModel
+                                ? \App\Support\LaundryOptions::unitForPackage($selectedPackageModel->nama_paket, $selectedPackageModel->kategori)
+                                : 'kg';
+                        @endphp
                         <div class="cucian-detail-row">
                             <label class="cucian-field">
                                 <span>Layanan</span>
                                 <select name="paket_laundry_id[]" required>
                                     <option value="">Pilih layanan</option>
                                     @foreach ($paketLaundry as $paket)
-                                        <option value="{{ $paket->id }}" data-price="{{ $paket->harga_mulai }}" data-duration="{{ $paket->durasi }}" @selected((string) $selectedPackage === (string) $paket->id)>{{ $paket->nama_paket }} · Rp {{ number_format((float) $paket->harga_mulai, 0, ',', '.') }} / {{ strtolower($paket->kategori) === 'satuan' ? 'pcs' : 'kg' }}</option>
+                                        <option value="{{ $paket->id }}" data-price="{{ $paket->harga_mulai }}" data-duration="{{ $paket->durasi }}" data-unit="{{ \App\Support\LaundryOptions::unitForPackage($paket->nama_paket, $paket->kategori) }}" data-price-basis="{{ \App\Support\LaundryOptions::priceBasisForPackage($paket->nama_paket, $paket->kategori) }}" @selected((string) $selectedPackage === (string) $paket->id)>{{ $paket->nama_paket }} · Rp {{ number_format((float) $paket->harga_mulai, 0, ',', '.') }} / {{ \App\Support\LaundryOptions::priceBasisForPackage($paket->nama_paket, $paket->kategori) }}</option>
                                     @endforeach
                                 </select>
                             </label>
                             <label class="cucian-field">
                                 <span>Berat / Jumlah</span>
-                                <div class="quantity-input"><input type="number" name="berat_qty[]" value="{{ $quantities[$index] ?? '' }}" min="0.01" step="0.01" placeholder="Contoh: 2.5" required><small>kg / pcs</small></div>
+                                <div class="quantity-input"><input type="number" name="berat_qty[]" value="{{ $quantities[$index] ?? '' }}" min="{{ $selectedPackageUnit === 'kg' ? '3' : '1' }}" step="{{ $selectedPackageUnit === 'kg' ? '0.01' : '1' }}" placeholder="Contoh: {{ $selectedPackageUnit === 'kg' ? '3,5' : '2' }}" required><small data-quantity-unit>{{ $selectedPackageUnit }}</small></div>
                             </label>
                             <button class="remove-detail-row" type="button" aria-label="Hapus layanan" title="Hapus layanan"><x-icons.ui name="minus" variant="outline" /></button>
                         </div>
@@ -122,13 +128,13 @@
                             <select name="paket_laundry_id[]" required>
                                 <option value="">Pilih layanan</option>
                                 @foreach ($paketLaundry as $paket)
-                                    <option value="{{ $paket->id }}" data-price="{{ $paket->harga_mulai }}" data-duration="{{ $paket->durasi }}">{{ $paket->nama_paket }} · Rp {{ number_format((float) $paket->harga_mulai, 0, ',', '.') }} / {{ strtolower($paket->kategori) === 'satuan' ? 'pcs' : 'kg' }}</option>
+                                    <option value="{{ $paket->id }}" data-price="{{ $paket->harga_mulai }}" data-duration="{{ $paket->durasi }}" data-unit="{{ \App\Support\LaundryOptions::unitForPackage($paket->nama_paket, $paket->kategori) }}" data-price-basis="{{ \App\Support\LaundryOptions::priceBasisForPackage($paket->nama_paket, $paket->kategori) }}">{{ $paket->nama_paket }} · Rp {{ number_format((float) $paket->harga_mulai, 0, ',', '.') }} / {{ \App\Support\LaundryOptions::priceBasisForPackage($paket->nama_paket, $paket->kategori) }}</option>
                                 @endforeach
                             </select>
                         </label>
                         <label class="cucian-field">
                             <span>Berat / Jumlah</span>
-                            <div class="quantity-input"><input type="number" name="berat_qty[]" min="0.01" step="0.01" placeholder="Contoh: 2.5" required><small>kg / pcs</small></div>
+                            <div class="quantity-input"><input type="number" name="berat_qty[]" min="3" step="0.01" placeholder="Contoh: 3,5" required><small data-quantity-unit>kg</small></div>
                         </label>
                         <button class="remove-detail-row" type="button" aria-label="Hapus layanan" title="Hapus layanan"><x-icons.ui name="minus" variant="outline" /></button>
                     </div>
@@ -209,7 +215,7 @@
                     <select name="layanan" id="laundryService" required>
                         <option value="">Pilih jenis layanan</option>
                         @foreach ($layananOptions as $key => $layanan)
-                            <option value="{{ $key }}" data-unit="{{ $layanan['unit'] }}" data-duration="{{ $paketPerLayanan[$key]->durasi ?? '' }}" data-has-package="{{ !empty($paketPerLayanan[$key]) ? '1' : '0' }}" @selected($selectedService === $key)>{{ $layanan['nama'] }}</option>
+                            <option value="{{ $key }}" data-unit="{{ $layanan['unit'] }}" data-duration="{{ $paketPerLayanan[$key]->durasi ?? '' }}" data-price="{{ $paketPerLayanan[$key]->harga_mulai ?? '' }}" data-price-basis="{{ !empty($paketPerLayanan[$key]) ? \App\Support\LaundryOptions::priceBasisForPackage($paketPerLayanan[$key]->nama_paket, $paketPerLayanan[$key]->kategori) : $layanan['unit'] }}" data-has-package="{{ !empty($paketPerLayanan[$key]) ? '1' : '0' }}" @selected($selectedService === $key)>{{ $layanan['nama'] }}</option>
                         @endforeach
                     </select>
                     <small id="servicePackageHelp" class="{{ $selectedService && empty($paketPerLayanan[$selectedService]) ? 'is-error' : '' }}">{{ $selectedService && empty($paketPerLayanan[$selectedService]) ? 'Paket aktif untuk layanan ini belum tersedia. Tambahkan paketnya melalui menu Paket Laundry.' : '' }}</small>
@@ -248,8 +254,8 @@
 
                 <label class="cucian-figma-field">
                     <span>Total Harga <b>*</b></span>
-                    <div class="figma-price-field"><span>Rp</span><input type="text" id="cucianTotalHarga" name="total_harga" value="{{ old('total_harga') }}" inputmode="numeric" placeholder="Contoh: 75.000" required></div>
-                    <small>Masukkan total harga berdasarkan hasil perhitungan berat/jumlah cucian.</small>
+                    <div class="figma-price-field"><span>Rp</span><input type="text" id="cucianTotalHarga" value="" placeholder="Dihitung otomatis" readonly aria-describedby="totalHargaHelp"></div>
+                    <small id="totalHargaHelp">Total dihitung dari tarif paket, berat/jumlah, dan aturan layanan.</small>
                 </label>
                 <label class="cucian-figma-field">
                     <span>Status Pembayaran <b>*</b></span>
@@ -516,52 +522,78 @@
             });
 
             const service = document.getElementById('laundryService');
+            const totalHarga = document.getElementById('cucianTotalHarga');
+            const newQuantity = document.getElementById('laundryQuantity');
+            const updateTotalHarga = () => {
+                if (!service || !totalHarga || !newQuantity) return;
+
+                const option = service.selectedOptions[0];
+                const quantity = Number(newQuantity.value);
+                const rate = Number(option?.dataset.price);
+                if (!option?.value || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(rate)) {
+                    totalHarga.value = '';
+                    return;
+                }
+
+                const subtotal = option.dataset.priceBasis === '3 kg'
+                    ? Math.ceil(quantity / 3) * rate
+                    : quantity * rate;
+                totalHarga.value = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(subtotal);
+            };
+
             if (service) {
-                const quantity = document.getElementById('laundryQuantity');
                 const unit = document.getElementById('laundryUnit');
                 const quantityHelp = document.getElementById('quantityHelp');
                 const packageHelp = document.getElementById('servicePackageHelp');
                 const updateServiceFields = () => {
                     const option = service.selectedOptions[0];
-                    if (!option?.value) return;
+                    if (!option?.value) {
+                        updateTotalHarga();
+                        return;
+                    }
                     const selectedUnit = option.dataset.unit || 'kg';
                     const isKiloan = selectedUnit === 'kg';
                     unit.textContent = selectedUnit;
-                    quantity.min = isKiloan ? '3' : '1';
-                    quantity.step = isKiloan ? '0.01' : '1';
-                    quantity.placeholder = isKiloan ? 'Contoh: 3,5' : 'Contoh: 2';
+                    newQuantity.min = isKiloan ? '3' : '1';
+                    newQuantity.step = isKiloan ? '0.01' : '1';
+                    newQuantity.placeholder = isKiloan ? 'Contoh: 3,5' : 'Contoh: 2';
                     quantityHelp.textContent = isKiloan ? 'Berat cucian minimal 3 kg.' : 'Masukkan jumlah cucian dalam pcs.';
                     const available = option.dataset.hasPackage === '1';
                     packageHelp.textContent = available ? '' : 'Paket aktif untuk layanan ini belum tersedia. Tambahkan paketnya melalui menu Paket Laundry.';
                     packageHelp.classList.toggle('is-error', !available);
+                    updateTotalHarga();
                 };
                 service.addEventListener('change', () => {
                     updateServiceFields();
                     automaticEstimate = true;
                     updateEstimate();
                 });
+                newQuantity?.addEventListener('input', updateTotalHarga);
                 updateServiceFields();
             }
 
             const detailRows = document.getElementById('cucianDetailRows');
+            const syncDetailQuantity = (row) => {
+                const select = row.querySelector('select[name="paket_laundry_id[]"]');
+                const quantity = row.querySelector('input[name="berat_qty[]"]');
+                const unitLabel = row.querySelector('[data-quantity-unit]');
+                const option = select?.selectedOptions[0];
+                if (!quantity || !option?.value) return;
+
+                const unit = option.dataset.unit || 'kg';
+                const isKiloan = unit === 'kg';
+                quantity.min = isKiloan ? '3' : '1';
+                quantity.step = isKiloan ? '0.01' : '1';
+                quantity.placeholder = isKiloan ? 'Contoh: 3,5' : 'Contoh: 2';
+                if (unitLabel) unitLabel.textContent = unit;
+            };
+            detailRows?.querySelectorAll('.cucian-detail-row').forEach(syncDetailQuantity);
             detailRows?.addEventListener('change', (event) => {
                 if (!event.target.matches('select[name="paket_laundry_id[]"]')) return;
+                syncDetailQuantity(event.target.closest('.cucian-detail-row'));
                 automaticEstimate = true;
                 updateEstimate();
             });
-
-            const totalHarga = document.getElementById('cucianTotalHarga');
-            if (totalHarga) {
-                const hanyaAngka = () => { totalHarga.value = totalHarga.value.replace(/\D/g, ''); };
-                const formatRupiah = () => {
-                    hanyaAngka();
-                    if (totalHarga.value) totalHarga.value = new Intl.NumberFormat('id-ID').format(Number(totalHarga.value));
-                };
-                totalHarga.addEventListener('focus', hanyaAngka);
-                totalHarga.addEventListener('input', hanyaAngka);
-                totalHarga.addEventListener('blur', formatRupiah);
-                formatRupiah();
-            }
 
             const paymentStatus = document.getElementById('statusPembayaran');
             const paymentMethod = document.getElementById('metodePembayaran');
@@ -583,7 +615,10 @@
             paymentStatus?.addEventListener('change', syncPaymentMethod);
             syncPaymentMethod();
             document.querySelector('.cucian-form-card, .cucian-figma-card')?.addEventListener('reset', () => {
-                window.setTimeout(syncPaymentMethod, 0);
+                window.setTimeout(() => {
+                    syncPaymentMethod();
+                    updateTotalHarga();
+                }, 0);
             });
 
             const rows = document.getElementById('cucianDetailRows');

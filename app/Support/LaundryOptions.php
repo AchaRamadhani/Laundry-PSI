@@ -111,4 +111,49 @@ final class LaundryOptions
             array_merge([$service['nama']], $service['aliases'])
         )));
     }
+
+    public static function unitForPackage(?string $namaPaket, ?string $kategori): string
+    {
+        $normalizedName = mb_strtolower(trim((string) $namaPaket));
+
+        if (str_contains($normalizedName, 'express')) {
+            return 'kg';
+        }
+
+        if (str_contains($normalizedName, 'treatment') || str_contains($normalizedName, 'satuan')) {
+            return 'pcs';
+        }
+
+        foreach (self::SERVICES as $service) {
+            foreach (array_merge([$service['nama']], $service['aliases']) as $name) {
+                if ($normalizedName === mb_strtolower(trim($name))) {
+                    return $service['unit'];
+                }
+            }
+        }
+
+        return mb_strtolower(trim((string) $kategori)) === 'satuan' ? 'pcs' : 'kg';
+    }
+
+    public static function priceBasisForPackage(?string $namaPaket, ?string $kategori): string
+    {
+        if (str_contains(mb_strtolower(trim((string) $namaPaket)), 'express')) {
+            return '3 kg';
+        }
+
+        return self::unitForPackage($namaPaket, $kategori);
+    }
+
+    public static function subtotalForPackage(
+        ?string $namaPaket,
+        ?string $kategori,
+        float $jumlah,
+        float $hargaMulai,
+    ): float {
+        $subtotal = self::priceBasisForPackage($namaPaket, $kategori) === '3 kg'
+            ? ceil($jumlah / 3) * $hargaMulai
+            : $jumlah * $hargaMulai;
+
+        return round($subtotal, 2);
+    }
 }
