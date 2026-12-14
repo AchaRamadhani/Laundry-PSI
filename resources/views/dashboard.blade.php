@@ -10,7 +10,7 @@
             <div>
                 <p class="dashboard-kicker">Ringkasan Operasional</p>
                 <h1>Dashboard</h1>
-                <p class="dashboard-welcome">Selamat datang kembali, {{ auth()->user()->name ?? 'Admin' }}! <span aria-hidden="true">👋</span></p>
+                <p class="dashboard-welcome">Selamat datang kembali, {{ auth()->user()->name ?? 'Admin' }}.</p>
                 <p class="dashboard-caption">Berikut adalah ringkasan data operasional G'Laundry</p>
             </div>
 

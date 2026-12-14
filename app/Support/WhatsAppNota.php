@@ -243,13 +243,8 @@ class WhatsAppNota
     public static function completionTemplateFor(?string $configuredTemplate): string
     {
         $configuredTemplate = trim((string) $configuredTemplate);
-        $hasRequiredSections = str_contains($configuredTemplate, '_INFORMASI TRANSAKSI_')
-            && str_contains($configuredTemplate, '_CATATAN PENGAMBILAN_')
-            && str_contains($configuredTemplate, '{jam_buka}')
-            && str_contains($configuredTemplate, '{url_web}')
-            && str_contains($configuredTemplate, '{rincian_catatan}');
 
-        return $hasRequiredSections ? $configuredTemplate : self::completionTemplate();
+        return $configuredTemplate !== '' ? $configuredTemplate : self::completionTemplate();
     }
 
     private static function whatsappUrl(string $phone, string $message): string

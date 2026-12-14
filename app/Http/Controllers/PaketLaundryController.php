@@ -109,7 +109,7 @@ class PaketLaundryController extends Controller
 
     public function update(Request $request, PaketLaundry $paket): RedirectResponse
     {
-        $data = $this->validatedData($request);
+        $data = $this->validatedData($request, $paket);
         $data['kategori'] = $this->kategoriUntukNama($data['nama_paket']);
         $data['status'] = $paket->status;
 
@@ -136,10 +136,31 @@ class PaketLaundryController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validatedData(Request $request): array
+    private function validatedData(Request $request, ?PaketLaundry $paket = null): array
     {
+        $namaPaket = trim((string) $request->input('nama_paket', ''));
+        $request->merge(['nama_paket' => $namaPaket]);
+
         return $request->validate([
-            'nama_paket' => ['required', 'string', 'max:255'],
+            'nama_paket' => [
+                'required',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail) use ($paket, $namaPaket): void {
+                    if ($namaPaket === '') {
+                        return;
+                    }
+
+                    $duplicate = PaketLaundry::query()
+                        ->whereRaw('LOWER(TRIM(nama_paket)) = ?', [mb_strtolower($namaPaket)])
+                        ->when($paket, fn ($query) => $query->where('id', '<>', $paket->id))
+                        ->exists();
+
+                    if ($duplicate) {
+                        $fail('Nama paket laundry tersebut sudah terdaftar.');
+                    }
+                },
+            ],
             'deskripsi' => ['nullable', 'string', 'max:200'],
             'harga_mulai' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'durasi' => ['required', 'integer', 'min:1', 'max:7'],

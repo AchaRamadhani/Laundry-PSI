@@ -11,7 +11,7 @@
             <article class="paket-metric"><span class="paket-metric-icon blue"><x-icons.ui name="cube" variant="solid" /></span><div><span>Total Paket</span><strong>{{ number_format($totalPaket, 0, ',', '.') }} Paket</strong><small>Semua paket tersedia</small></div></article>
             <article class="paket-metric"><span class="paket-metric-icon green"><x-icons.ui name="shield-check" variant="solid" /></span><div><span>Paket Aktif</span><strong>{{ number_format($paketAktif, 0, ',', '.') }} Paket</strong><small>{{ $totalPaket ? number_format(($paketAktif / $totalPaket) * 100, 0) : 0 }}% dari total paket</small></div></article>
             <article class="paket-metric"><span class="paket-metric-icon purple"><x-icons.ui name="scale" variant="solid" /></span><div><span>Layanan Kiloan</span><strong>{{ number_format($layananKiloan, 0, ',', '.') }} Paket</strong><small>Berdasarkan kategori</small></div></article>
-            <article class="paket-metric"><span class="paket-metric-icon orange"><x-icons.ui name="sparkles" variant="solid" /></span><div><span>Layanan Khusus</span><strong>{{ number_format($layananKhusus, 0, ',', '.') }} Paket</strong><small>Non-kiloan</small></div></article>
+            <article class="paket-metric"><span class="paket-metric-icon orange"><x-icons.ui name="beaker" variant="outline" /></span><div><span>Layanan Khusus</span><strong>{{ number_format($layananKhusus, 0, ',', '.') }} Paket</strong><small>Non-kiloan</small></div></article>
         </section>
 
         <div class="paket-toolbar">
@@ -35,7 +35,7 @@
                             $kategoriKey = strtolower($paket->kategori);
                             $unitHarga = \App\Support\LaundryOptions::priceBasisForPackage($paket->nama_paket, $paket->kategori);
                             $iconTone = str_contains(strtolower($paket->nama_paket), 'setrika') ? 'orange' : (str_contains(strtolower($paket->nama_paket), 'bayi') ? 'pink' : (str_contains(strtolower($paket->nama_paket), 'express') ? 'blue' : (str_contains($kategoriKey, 'khusus') ? 'purple' : 'blue')));
-                            $iconName = str_contains(strtolower($paket->nama_paket), 'setrika') ? 'iron' : (str_contains(strtolower($paket->nama_paket), 'bayi') ? 'sparkles' : (str_contains(strtolower($paket->nama_paket), 'express') ? 'clock' : (str_contains($kategoriKey, 'kilo') ? 'arrow-path-rounded-square' : 'beaker')));
+                            $iconName = str_contains(strtolower($paket->nama_paket), 'setrika') ? 'iron' : (str_contains(strtolower($paket->nama_paket), 'bayi') ? 'shirt' : (str_contains(strtolower($paket->nama_paket), 'express') ? 'clock' : (str_contains($kategoriKey, 'kilo') ? 'arrow-path-rounded-square' : 'beaker')));
                             $isActive = strtolower($paket->status) === 'aktif';
                         @endphp
                         <article class="paket-card">

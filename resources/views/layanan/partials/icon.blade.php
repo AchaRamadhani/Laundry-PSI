@@ -3,15 +3,15 @@
         'washer' => 'arrow-path-rounded-square',
         'fold' => 'archive-box',
         'shirt' => 'shirt',
-        'baby' => 'heart',
+        'baby' => 'shirt',
         'iron' => 'iron',
         'dryer' => 'sun',
         'hanger' => 'hanger',
         'express' => 'bolt',
-        'treatment' => 'sparkles',
-        default => 'sparkles',
+        'treatment' => 'beaker',
+        default => 'document-text',
     };
-    $serviceIconVariant = in_array($serviceIcon, ['iron', 'hanger'], true) ? 'outline' : 'solid';
+    $serviceIconVariant = 'outline';
 @endphp
 
 <x-icons.ui :name="$serviceIcon" :variant="$serviceIconVariant" />

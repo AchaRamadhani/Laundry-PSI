@@ -10,16 +10,14 @@
         </div>
 
         <x-auth-session-status class="admin-login-status" :status="session('status')" />
-        <p id="forgot-fake-success" class="admin-login-status" role="status" hidden></p>
-
-        <form id="forgot-password-form" method="POST" action="{{ route('password.email') }}" class="admin-login-form admin-forgot-form">
+        <form id="forgot-password-form" method="POST" action="{{ route('password.email') }}" class="admin-login-form admin-forgot-form" novalidate>
             @csrf
             <div class="admin-login-field-wrap">
                 <label class="sr-only" for="forgot-email">Email admin</label>
                 <span class="admin-login-field-icon" aria-hidden="true">
                     <x-icons.ui name="envelope" variant="solid" />
                 </span>
-                <input id="forgot-email" name="email" type="text" value="{{ old('email') }}" placeholder="Email admin" autocomplete="email" autofocus aria-describedby="forgot-email-error">
+                <input id="forgot-email" name="email" type="email" value="{{ old('email') }}" placeholder="Email admin" autocomplete="email" autofocus required aria-describedby="forgot-email-error">
             </div>
             @error('email')
                 <p class="admin-login-error" id="forgot-email-error">{{ $message }}</p>
@@ -31,7 +29,7 @@
             </button>
         </form>
 
-        <a class="admin-login-back admin-forgot-back" href="{{ route('home') }}" wire:navigate>
+        <a class="admin-login-back admin-forgot-back" href="{{ route('login') }}" wire:navigate>
             <x-icons.ui name="arrow-left" variant="outline" />
             Kembali ke Login Admin
         </a>
@@ -49,18 +47,4 @@
         </section>
     </div>
 
-    <script>
-        const forgotPasswordForm = document.getElementById('forgot-password-form');
-        const forgotEmailInput = document.getElementById('forgot-email');
-        const forgotFakeSuccess = document.getElementById('forgot-fake-success');
-
-        forgotPasswordForm?.addEventListener('submit', (event) => {
-            const email = forgotEmailInput.value.trim();
-            if (email !== '' && email.includes('@')) return;
-
-            event.preventDefault();
-            forgotFakeSuccess.textContent = 'Link reset password telah berhasil dikirim. Silakan periksa email Anda.';
-            forgotFakeSuccess.hidden = false;
-        });
-    </script>
 </x-layouts::auth.admin-login>

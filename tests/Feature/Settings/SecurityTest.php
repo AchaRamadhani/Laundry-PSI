@@ -145,4 +145,38 @@ class SecurityTest extends TestCase
 
         $response->assertHasErrors(['current_password']);
     }
+
+    public function test_new_password_must_differ_from_current_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('Password123!'),
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(Security::class)
+            ->set('current_password', 'Password123!')
+            ->set('password', 'Password123!')
+            ->set('password_confirmation', 'Password123!')
+            ->call('updatePassword')
+            ->assertHasErrors(['password' => 'different']);
+    }
+
+    public function test_default_admin_password_remains_available_as_a_new_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('Password123!'),
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(Security::class)
+            ->set('current_password', 'Password123!')
+            ->set('password', 'admin.aryghava')
+            ->set('password_confirmation', 'admin.aryghava')
+            ->call('updatePassword')
+            ->assertHasNoErrors();
+
+        $this->assertTrue(Hash::check('admin.aryghava', $user->refresh()->password));
+    }
 }

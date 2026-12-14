@@ -137,7 +137,11 @@ body.admin-login-body {
 .admin-reset-rules-copy > strong { color: var(--login-blue); font-size: 15px; }
 .admin-reset-rules-copy ul { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; color: #26334f; font-size: 13px; list-style: none; }
 .password-rule { display: flex; align-items: center; gap: 8px; }
-.password-rule-icon { display: inline-grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; color: #168349; border-radius: 50%; background: #d9f4e5; font-size: 12px; font-weight: 800; }
+.password-rule-icon { display: inline-grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; color: #168349; border-radius: 50%; background: #d9f4e5; }
+.password-rule-icon .ui-icon { display: none; width: 12px; height: 12px; stroke-width: 2 !important; }
+.password-rule-icon[data-status="met"] .password-rule-icon-met,
+.password-rule-icon[data-status="unmet"] .password-rule-icon-unmet,
+.password-rule-icon[data-status="pending"] .password-rule-icon-pending { display: block; }
 .password-rule.is-pending .password-rule-icon { color: #73809a; background: #e9eef6; }
 .password-rule.is-unmet .password-rule-icon { color: #b42332; background: #fde2e4; }
 .admin-reset-submit { min-height: 50px; margin-top: 0; font-size: 15px; }

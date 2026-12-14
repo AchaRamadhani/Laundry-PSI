@@ -118,7 +118,15 @@ class Security extends Component
         try {
             $validated = $this->validate([
                 'current_password' => $this->currentPasswordRules(),
-                'password' => $this->passwordRules(),
+                'password' => [
+                    'required',
+                    'string',
+                    $this->passwordPolicyRuleFor($this->password),
+                    'different:current_password',
+                    'confirmed',
+                ],
+            ], [
+                'password.different' => 'Password baru harus berbeda dari password saat ini.',
             ]);
         } catch (ValidationException $e) {
             $this->reset('current_password', 'password', 'password_confirmation');

@@ -15,7 +15,7 @@ class LaundryDateFormatter
         'd/m/Y' => 'DD/MM/YYYY',
         'd-m-Y' => 'DD-MM-YYYY',
         'd F Y' => 'DD MMMM YYYY',
-        'Y-m-d' => 'YYYY-MM-DD (ISO)',
+        'Y-m-d' => 'YYYY-MM-DD',
         'm/d/Y' => 'MM/DD/YYYY',
         'F d, Y' => 'MMMM D, YYYY',
     ];

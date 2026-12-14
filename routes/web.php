@@ -13,6 +13,7 @@ use App\Http\Controllers\SegmentasiController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\UpdateStatusController;
+use App\Http\Middleware\PreventAdminPageCache;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -29,7 +30,7 @@ Route::get('/nota/{token}/gambar.svg', [NotaDigitalController::class, 'image'])
 Route::get('/layanan', [LayananController::class, 'index'])->name('layanan.index');
 Route::get('/kontak', [KontakController::class, 'index'])->name('kontak.index');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', PreventAdminPageCache::class])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');

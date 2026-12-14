@@ -4,6 +4,10 @@
 ])
 
 @php
+    // Keep one visual family throughout the site. Solid/outline differences had
+    // been amplified by page-level CSS and made the same icon look inconsistent.
+    $variant = 'outline';
+
     // Blade expands the special $attributes bag when it is forwarded to a
     // nested Flux component. A differently named bag becomes a literal
     // `iconAttributes` HTML attribute, dropping classes and hidden state.
@@ -19,6 +23,7 @@
     @case('clipboard-document-check') <flux:icon.clipboard-document-check :variant="$variant" {{ $attributes }} /> @break
     @case('shopping-cart') <flux:icon.shopping-cart :variant="$variant" {{ $attributes }} /> @break
     @case('check-circle') <flux:icon.check-circle :variant="$variant" {{ $attributes }} /> @break
+    @case('check') <flux:icon.check :variant="$variant" {{ $attributes }} /> @break
     @case('bars-3') <flux:icon.bars-3 :variant="$variant" {{ $attributes }} /> @break
     @case('users') <flux:icon.users :variant="$variant" {{ $attributes }} /> @break
     @case('user') <flux:icon.user :variant="$variant" {{ $attributes }} /> @break
@@ -44,7 +49,6 @@
         @break
     @case('wallet') <flux:icon.wallet :variant="$variant" {{ $attributes }} /> @break
     @case('sun') <flux:icon.sun :variant="$variant" {{ $attributes }} /> @break
-    @case('sparkles') <flux:icon.sparkles :variant="$variant" {{ $attributes }} /> @break
     @case('arrow-path-rounded-square') <flux:icon.arrow-path-rounded-square :variant="$variant" {{ $attributes }} /> @break
     @case('arrow-path') <flux:icon.arrow-path :variant="$variant" {{ $attributes }} /> @break
     @case('star') <flux:icon.star :variant="$variant" {{ $attributes }} /> @break
@@ -52,6 +56,8 @@
     @case('bell-alert') <flux:icon.bell-alert :variant="$variant" {{ $attributes }} /> @break
     @case('magnifying-glass') <flux:icon.magnifying-glass :variant="$variant" {{ $attributes }} /> @break
     @case('information-circle') <flux:icon.information-circle :variant="$variant" {{ $attributes }} /> @break
+    @case('map-pin') <flux:icon.map-pin :variant="$variant" {{ $attributes }} /> @break
+    @case('pause-circle') <flux:icon.pause-circle :variant="$variant" {{ $attributes }} /> @break
     @case('funnel') <flux:icon.funnel :variant="$variant" {{ $attributes }} /> @break
     @case('pencil') <flux:icon.pencil :variant="$variant" {{ $attributes }} /> @break
     @case('trash') <flux:icon.trash :variant="$variant" {{ $attributes }} /> @break
@@ -60,6 +66,7 @@
     @case('plus') <flux:icon.plus :variant="$variant" {{ $attributes }} /> @break
     @case('minus') <flux:icon.minus :variant="$variant" {{ $attributes }} /> @break
     @case('x-mark') <flux:icon.x-mark :variant="$variant" {{ $attributes }} /> @break
+    @case('x-circle') <flux:icon.x-circle :variant="$variant" {{ $attributes }} /> @break
     @case('arrow-left') <flux:icon.arrow-left :variant="$variant" {{ $attributes }} /> @break
     @case('arrow-right') <flux:icon.arrow-right :variant="$variant" {{ $attributes }} /> @break
     @case('arrow-right-end-on-rectangle') <flux:icon.arrow-right-end-on-rectangle :variant="$variant" {{ $attributes }} /> @break
@@ -90,5 +97,5 @@
             <path d="M3 19h18" />
         </svg>
         @break
-    @default <flux:icon.sparkles :variant="$variant" {{ $attributes }} />
+    @default <flux:icon.document-text :variant="$variant" {{ $attributes }} />
 @endswitch

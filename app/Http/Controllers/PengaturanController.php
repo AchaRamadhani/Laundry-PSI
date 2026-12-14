@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\PasswordValidationRules;
 use App\Models\LaundrySetting;
 use App\Support\LaundryDateFormatter;
 use App\Support\WhatsAppContact;
@@ -12,10 +13,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 class PengaturanController extends Controller
 {
+    use PasswordValidationRules;
+
     public function index(): View
     {
         $settings = LaundrySetting::query()->first() ?? new LaundrySetting([
@@ -43,7 +45,24 @@ class PengaturanController extends Controller
     {
         $validated = $request->validate([
             'laundry_name' => ['nullable', 'string', 'max:120'],
-            'whatsapp_number' => ['nullable', 'string', 'max:30'],
+            'whatsapp_number' => [
+                'nullable',
+                'string',
+                'max:30',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (trim((string) $value) === '') {
+                        return;
+                    }
+
+                    $digits = preg_replace('/\\D+/', '', (string) $value) ?? '';
+
+                    if (strlen($digits) > 13) {
+                        $fail('Nomor WhatsApp maksimal 13 digit.');
+                    } elseif ($digits === '' || preg_match('/^0+$/', $digits)) {
+                        $fail('Masukkan nomor WhatsApp yang valid.');
+                    }
+                },
+            ],
             'address' => ['nullable', 'string', 'max:500'],
             'opening_time' => ['required', 'date_format:H:i'],
             'break_start' => ['required', 'date_format:H:i', 'after:opening_time'],
@@ -53,7 +72,13 @@ class PengaturanController extends Controller
             'date_format' => ['required', Rule::in(array_keys(LaundryDateFormatter::availableFormats()))],
             'confirm_logout' => ['required', 'boolean'],
             'current_password' => ['nullable', 'required_with:new_password', 'current_password'],
-            'new_password' => ['nullable', 'string', Password::default(), 'confirmed'],
+            'new_password' => [
+                'nullable',
+                'string',
+                $this->passwordPolicyRuleFor($request->input('new_password')),
+                'different:current_password',
+                'confirmed',
+            ],
         ], [
             'opening_time.required' => 'Jam buka wajib diisi.',
             'break_start.required' => 'Jam mulai istirahat wajib diisi.',
@@ -64,6 +89,7 @@ class PengaturanController extends Controller
             'closing_time.after' => 'Jam tutup harus setelah jam selesai istirahat.',
             'current_password.current_password' => 'Password saat ini tidak sesuai.',
             'new_password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'new_password.different' => 'Password baru harus berbeda dari password saat ini.',
         ]);
 
         DB::transaction(function () use ($validated) {

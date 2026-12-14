@@ -90,7 +90,7 @@
                     <h2 id="settings-preferences-title">Preferensi Sistem</h2>
                     <label class="settings-preference-row">
                         <span class="settings-preference-icon settings-calendar-icon" aria-hidden="true"><x-icons.ui name="calendar-days" variant="outline" /></span>
-                        <span class="settings-preference-copy"><strong>Format Tanggal</strong><small>Indonesia/British, ISO 8601, atau Amerika</small></span>
+                        <span class="settings-preference-copy"><strong>Format Tanggal</strong><small>Indonesia/British, Tahun-Bulan-Tanggal, atau Amerika</small></span>
                         <select class="settings-date-select" name="date_format">
                             @foreach (\App\Support\LaundryDateFormatter::availableFormats() as $format => $label)
                                 <option value="{{ $format }}" @selected(old('date_format', $settings->date_format ?? 'd/m/Y') === $format)>{{ $label }}</option>

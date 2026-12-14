@@ -23,6 +23,16 @@
         const label = source?.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
 
         return label || ({
+            email: 'Email',
+            username: 'Username',
+            password: 'Password',
+            password_confirmation: 'Konfirmasi password',
+            current_password: 'Password saat ini',
+            new_password: 'Password baru',
+            address: 'Alamat',
+            deskripsi: 'Deskripsi',
+            durasi: 'Durasi',
+            kategori: 'Kategori',
             nama_pelanggan: 'Nama Pelanggan',
             no_telp: 'Nomor Telepon',
             pelanggan_id: 'Pelanggan',
@@ -73,6 +83,17 @@
 
         if (control.validity.tooShort) {
             return `${label} minimal ${control.minLength} karakter.`;
+        }
+
+        if (control.validity.tooLong) {
+            return `${label} maksimal ${control.maxLength} karakter.`;
+        }
+
+        if (control.validity.badInput) {
+            if (control.type === 'number') return `${label} harus diisi dengan angka yang valid.`;
+            if (control.type === 'date') return `Pilih ${label.toLowerCase()} dengan tanggal yang benar.`;
+            if (control.type === 'time') return `Masukkan ${label.toLowerCase()} dengan format waktu 24 jam yang benar.`;
+            return `Periksa kembali nilai ${label.toLowerCase()}.`;
         }
 
         if (control.validity.rangeUnderflow) {
@@ -128,13 +149,16 @@
         addDescriptionId(control, errorId);
     };
 
-    const getRequiredControls = (form) => Array.from(form.elements).filter((control) =>
+    const getValidatableControls = (form) => Array.from(form.elements).filter((control) =>
         control instanceof HTMLElement
-        && 'required' in control
-        && control.required
         && !control.disabled
         && control.willValidate
     );
+
+    const disableBrowserValidation = (root = document) => {
+        if (root instanceof HTMLFormElement) root.noValidate = true;
+        root.querySelectorAll?.('form').forEach((form) => { form.noValidate = true; });
+    };
 
     const closeRequiredPopup = () => {
         if (!requiredPopup) return;
@@ -154,7 +178,7 @@
         backdrop.className = 'required-fields-popup-backdrop';
         backdrop.innerHTML = `
             <section class="required-fields-popup" role="alertdialog" aria-modal="true" aria-labelledby="required-fields-popup-title" aria-describedby="required-fields-popup-message" tabindex="-1">
-                <span class="required-fields-popup-icon" aria-hidden="true">!</span>
+                <span class="required-fields-popup-icon" aria-hidden="true"><svg class="ui-icon ui-icon-outline" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>
                 <h2 id="required-fields-popup-title">Data belum lengkap</h2>
                 <p id="required-fields-popup-message">Harap lengkapi seluruh data wajib</p>
                 <button type="button" class="required-fields-popup-button">Mengerti</button>
@@ -180,15 +204,18 @@
         showRequiredPopup(event.detail?.focusTarget);
     });
 
-    document.querySelectorAll('form').forEach((form) => {
-        if (getRequiredControls(form).length) form.noValidate = true;
-    });
+    disableBrowserValidation();
+    new MutationObserver((records) => {
+        records.forEach((record) => record.addedNodes.forEach((node) => {
+            if (node instanceof HTMLElement) disableBrowserValidation(node);
+        }));
+    }).observe(document.documentElement, { childList: true, subtree: true });
 
     document.addEventListener('submit', (event) => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement)) return;
 
-        const invalidControls = getRequiredControls(form).filter((control) => !control.validity.valid);
+        const invalidControls = getValidatableControls(form).filter((control) => !control.validity.valid);
         if (!invalidControls.length) return;
 
         event.preventDefault();
@@ -213,6 +240,6 @@
     document.addEventListener('reset', (event) => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement)) return;
-        window.setTimeout(() => getRequiredControls(form).forEach(clearError), 0);
+        window.setTimeout(() => getValidatableControls(form).forEach(clearError), 0);
     }, true);
 })();

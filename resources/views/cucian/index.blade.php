@@ -33,7 +33,7 @@
             <div class="nota-success-overlay" id="notaSuccessDialog" role="dialog" aria-modal="true" aria-labelledby="notaSuccessTitle">
                 <section class="nota-success-modal">
                     <button class="nota-success-close" type="button" aria-label="Tutup popup"><x-icons.ui name="x-mark" variant="outline" /></button>
-                    <div class="nota-success-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="m18 33 9 9 20-22"/></svg></div>
+                    <div class="nota-success-icon"><x-icons.ui name="check" variant="outline" /></div>
                     <h2 id="notaSuccessTitle">Data Berhasil Disimpan</h2>
                     <p>No. Nota: <strong>{{ session('nota') }}</strong></p>
                 </section>

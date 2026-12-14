@@ -67,20 +67,21 @@
                 <div class="admin-reset-rules-copy">
                     <strong id="reset-rules-title">Ketentuan Password:</strong>
                     <ul>
-                        <li class="password-rule is-pending" data-password-rule="min"><span class="password-rule-icon" aria-hidden="true">○</span>Minimal {{ $passwordPolicy['min'] }} karakter.</li>
+                        <li class="password-rule is-pending" data-password-rule="min"><span class="password-rule-icon" aria-hidden="true"><x-icons.ui name="check" class="password-rule-icon-met" /><x-icons.ui name="x-mark" class="password-rule-icon-unmet" /><x-icons.ui name="minus" class="password-rule-icon-pending" /></span>Minimal {{ $passwordPolicy['min'] }} karakter.</li>
                         @if ($passwordPolicy['mixedCase'])
-                            <li class="password-rule is-pending" data-password-rule="mixed"><span class="password-rule-icon" aria-hidden="true">○</span>Terdiri dari huruf besar dan huruf kecil.</li>
+                            <li class="password-rule is-pending" data-password-rule="lowercase"><span class="password-rule-icon" aria-hidden="true"><x-icons.ui name="check" class="password-rule-icon-met" /><x-icons.ui name="x-mark" class="password-rule-icon-unmet" /><x-icons.ui name="minus" class="password-rule-icon-pending" /></span>Mengandung huruf kecil.</li>
+                            <li class="password-rule is-pending" data-password-rule="uppercase"><span class="password-rule-icon" aria-hidden="true"><x-icons.ui name="check" class="password-rule-icon-met" /><x-icons.ui name="x-mark" class="password-rule-icon-unmet" /><x-icons.ui name="minus" class="password-rule-icon-pending" /></span>Mengandung huruf besar.</li>
                         @elseif ($passwordPolicy['letters'])
-                            <li class="password-rule is-pending" data-password-rule="letters"><span class="password-rule-icon" aria-hidden="true">○</span>Mengandung huruf.</li>
+                            <li class="password-rule is-pending" data-password-rule="letters"><span class="password-rule-icon" aria-hidden="true"><x-icons.ui name="check" class="password-rule-icon-met" /><x-icons.ui name="x-mark" class="password-rule-icon-unmet" /><x-icons.ui name="minus" class="password-rule-icon-pending" /></span>Mengandung huruf.</li>
                         @endif
                         @if ($passwordPolicy['numbers'])
-                            <li class="password-rule is-pending" data-password-rule="numbers"><span class="password-rule-icon" aria-hidden="true">○</span>Mengandung angka.</li>
+                            <li class="password-rule is-pending" data-password-rule="numbers"><span class="password-rule-icon" aria-hidden="true"><x-icons.ui name="check" class="password-rule-icon-met" /><x-icons.ui name="x-mark" class="password-rule-icon-unmet" /><x-icons.ui name="minus" class="password-rule-icon-pending" /></span>Mengandung angka.</li>
                         @endif
                         @if ($passwordPolicy['symbols'])
-                            <li class="password-rule is-pending" data-password-rule="symbols"><span class="password-rule-icon" aria-hidden="true">○</span>Mengandung simbol (mis. @, #, !, %).</li>
+                            <li class="password-rule is-pending" data-password-rule="symbols"><span class="password-rule-icon" aria-hidden="true"><x-icons.ui name="check" class="password-rule-icon-met" /><x-icons.ui name="x-mark" class="password-rule-icon-unmet" /><x-icons.ui name="minus" class="password-rule-icon-pending" /></span>Mengandung simbol (mis. @, #, !, %).</li>
                         @endif
                         @if ($passwordPolicy['uncompromised'])
-                            <li class="password-rule is-pending" data-password-rule="uncompromised"><span class="password-rule-icon" aria-hidden="true">○</span>Tidak terdeteksi dalam kebocoran data.</li>
+                            <li class="password-rule is-pending" data-password-rule="uncompromised"><span class="password-rule-icon" aria-hidden="true"><x-icons.ui name="check" class="password-rule-icon-met" /><x-icons.ui name="x-mark" class="password-rule-icon-unmet" /><x-icons.ui name="minus" class="password-rule-icon-pending" /></span>Tidak terdeteksi dalam kebocoran data.</li>
                         @endif
                     </ul>
                 </div>
@@ -92,8 +93,7 @@
             </button>
         </form>
 
-        {{-- Intentional QA bug: this button routes to the public home page instead of admin login. --}}
-        <a class="admin-login-back admin-reset-back" href="{{ route('home') }}" wire:navigate>
+        <a class="admin-login-back admin-reset-back" href="{{ route('login') }}" wire:navigate>
             <x-icons.ui name="arrow-left" variant="outline" />
             Kembali ke Login Admin
         </a>
@@ -116,7 +116,8 @@
 
         const passwordRuleChecks = {
             min: (value) => value.length >= Number(resetPasswordContent.dataset.passwordMin),
-            mixed: (value) => /[a-z]/.test(value) && /[A-Z]/.test(value),
+            lowercase: (value) => /[a-z]/.test(value),
+            uppercase: (value) => /[A-Z]/.test(value),
             letters: (value) => /[a-zA-Z]/.test(value),
             numbers: (value) => /\d/.test(value),
             symbols: (value) => /[^a-zA-Z0-9]/.test(value),
@@ -129,14 +130,12 @@
                 const meetsRequirement = passwordRuleChecks[rule.dataset.passwordRule]?.(password) ?? false;
                 rule.dataset.actualSatisfied = String(meetsRequirement);
 
-                // Intentional QA bug: once typing starts, unmet requirements also appear green.
-                const hasStartedTyping = password.length > 0;
-                rule.classList.toggle('is-met', hasStartedTyping);
-                rule.classList.toggle('is-pending', !hasStartedTyping);
-                rule.classList.remove('is-unmet');
-                rule.querySelector('.password-rule-icon').textContent = hasStartedTyping
-                    ? String.fromCharCode(10003)
-                    : String.fromCharCode(9675);
+                rule.classList.toggle('is-met', meetsRequirement);
+                rule.classList.toggle('is-pending', !meetsRequirement);
+                rule.classList.toggle('is-unmet', password.length > 0 && !meetsRequirement);
+                rule.querySelector('.password-rule-icon').dataset.status = meetsRequirement
+                    ? 'met'
+                    : password.length > 0 ? 'unmet' : 'pending';
             });
         };
 

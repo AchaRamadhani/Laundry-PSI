@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/typography.css') }}?v={{ filemtime(public_path('css/typography.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/services.css') }}?v={{ filemtime(public_path('css/services.css')) }}">
+    <script src="{{ asset('js/localized-validation.js') }}?v={{ filemtime(public_path('js/localized-validation.js')) }}" defer></script>
 </head>
 <body class="services-body">
     <div class="site-frame services-frame" id="layanan-page">
@@ -64,7 +65,7 @@
 
             <section class="services-category non-kiloan-category" aria-labelledby="non-kiloan-title">
                 <header class="services-nonkiloan-heading">
-                    <span class="services-nonkiloan-star" aria-hidden="true"><x-icons.ui name="sparkles" variant="solid" /></span>
+                    <span class="services-nonkiloan-star" aria-hidden="true"><x-icons.ui name="beaker" variant="outline" /></span>
                     <h2 id="non-kiloan-title">2. Kategori kiloan (Non-Kiloan)</h2>
                     <span>*Layanan ini tidak dihitung berdasarkan kiloan dan memiliki ketentuan tersendiri.</span>
                 </header>

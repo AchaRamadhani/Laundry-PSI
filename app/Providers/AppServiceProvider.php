@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Support\IndonesianValidationMessages;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Translation\Translator;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +26,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        /** @var Translator $translator */
+        $translator = app('translator');
+
+        IndonesianValidationMessages::register($translator, app()->getLocale());
     }
 
     /**
