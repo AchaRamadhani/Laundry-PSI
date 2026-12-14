@@ -94,7 +94,7 @@
                                     <td>
                                         <div class="transaksi-row-actions">
                                             <a href="{{ route('cucian.show', $item->no_nota) }}" class="row-action view" aria-label="Lihat nota {{ $item->no_nota }}" title="Lihat nota"><x-icons.ui name="eye" variant="outline" /></a>
-                                            @if ($notaWhatsapp)<a href="{{ $notaWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer" class="row-action whatsapp" data-whatsapp-choice aria-label="Pilih cara mengirim ringkasan transaksi {{ $item->no_nota }}" title="Kirim ringkasan transaksi via WhatsApp"><x-icons.whatsapp /></a>@else<span class="row-action whatsapp disabled" title="Nomor telepon belum tersedia"><x-icons.whatsapp /></span>@endif
+                                            @if ($notaWhatsapp)<a href="{{ $notaWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer" class="row-action whatsapp" data-whatsapp-choice aria-label="Kirim ringkasan transaksi {{ $item->no_nota }} via WhatsApp" title="Kirim ringkasan transaksi via WhatsApp"><x-icons.whatsapp /></a>@else<span class="row-action whatsapp disabled" title="Nomor telepon belum tersedia"><x-icons.whatsapp /></span>@endif
                                         </div>
                                     </td>
                                 </tr>

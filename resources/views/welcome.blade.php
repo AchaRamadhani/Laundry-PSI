@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/typography.css') }}?v={{ filemtime(public_path('css/typography.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
     <script src="{{ asset('js/localized-validation.js') }}?v={{ filemtime(public_path('js/localized-validation.js')) }}" defer></script>
+    <script src="{{ asset('js/whatsapp-device-links.js') }}?v={{ filemtime(public_path('js/whatsapp-device-links.js')) }}" defer></script>
 </head>
 <body>
     <div class="site-frame">

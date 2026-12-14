@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/contact.css') }}?v={{ filemtime(public_path('css/contact.css')) }}">
     <script src="{{ asset('js/localized-validation.js') }}?v={{ filemtime(public_path('js/localized-validation.js')) }}" defer></script>
+    <script src="{{ asset('js/whatsapp-device-links.js') }}?v={{ filemtime(public_path('js/whatsapp-device-links.js')) }}" defer></script>
 </head>
 <body class="contact-page-body">
     <div class="site-frame contact-frame" id="kontak-page">
@@ -57,7 +58,7 @@
                                 <span class="contact-admin-detail-icon profile-detail-icon" aria-hidden="true"><x-icons.ui name="user-circle" variant="solid" /></span>
                                 <span><strong>Admin G'Laundry</strong><small>Customer Service</small></span>
                             </div>
-                            <a class="contact-admin-detail-row" href="{{ $customerWhatsappUrl }}" target="_blank" rel="noopener noreferrer">
+                            <a class="contact-admin-detail-row" href="{{ $customerWhatsappUrl }}" target="_blank" rel="noopener noreferrer" data-whatsapp-choice>
                                 <span class="contact-admin-detail-icon whatsapp-detail-icon"><x-icons.whatsapp /></span>
                                 <span><strong>WhatsApp</strong><b>{{ $whatsappDisplay }}</b></span>
                             </a>
@@ -84,10 +85,10 @@
                             <div class="contact-whatsapp-message-area">
                                 <label class="sr-only" for="contact-whatsapp-message">Template pesan WhatsApp</label>
                                 <textarea id="contact-whatsapp-message" rows="6" readonly>{{ $customerWhatsappMessage }}</textarea>
-                                <button type="button" class="contact-whatsapp-send" data-whatsapp-url="{{ $whatsappUrl }}">
+                                <a class="contact-whatsapp-send" href="{{ $customerWhatsappUrl }}" target="_blank" rel="noopener noreferrer" data-whatsapp-choice>
                                     <x-icons.whatsapp />
                                     Buka WhatsApp
-                                </button>
+                                </a>
                             </div>
                         </div>
                     </section>
@@ -135,13 +136,6 @@
             contactMenuToggle.setAttribute('aria-expanded', String(isOpen));
         });
 
-        document.querySelector('.contact-whatsapp-send')?.addEventListener('click', (event) => {
-            const message = document.getElementById('contact-whatsapp-message').value.trim();
-            if (!message) return;
-
-            const url = event.currentTarget.dataset.whatsappUrl + '&text=' + encodeURIComponent(message);
-            window.open(url, '_blank', 'noopener,noreferrer');
-        });
     </script>
 </body>
 </html>

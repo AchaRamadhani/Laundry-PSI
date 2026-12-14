@@ -160,7 +160,7 @@
                                                 <button class="row-action delete" type="submit" aria-label="Hapus {{ $item->no_nota }}" title="Hapus data"><x-icons.ui name="trash" variant="outline" /></button>
                                             </form>
                                             @if ($notaWhatsapp)
-                                                <a href="{{ $notaWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer" class="row-action whatsapp" data-whatsapp-choice aria-label="Pilih cara mengirim ringkasan transaksi {{ $item->no_nota }} kepada {{ $item->pelanggan?->nama_pelanggan }}" title="Kirim ringkasan transaksi via WhatsApp"><x-icons.whatsapp /></a>
+                                                <a href="{{ $notaWhatsapp['url'] }}" target="_blank" rel="noopener noreferrer" class="row-action whatsapp" data-whatsapp-choice aria-label="Kirim ringkasan transaksi {{ $item->no_nota }} kepada {{ $item->pelanggan?->nama_pelanggan }} via WhatsApp" title="Kirim ringkasan transaksi via WhatsApp"><x-icons.whatsapp /></a>
                                             @endif
                                         </div>
                                     </td>
