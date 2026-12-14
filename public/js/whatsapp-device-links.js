@@ -28,8 +28,7 @@
         const encodedMessage = encodeURIComponent(message);
 
         return {
-            appUrl: `whatsapp://send?phone=${digits}&text=${encodedMessage}`,
-            fallbackUrl: `https://wa.me/${digits}?text=${encodedMessage}`,
+            universalUrl: `https://wa.me/${digits}?text=${encodedMessage}`,
         };
     };
 
@@ -45,24 +44,6 @@
 
         event.preventDefault();
 
-        let appWasOpened = false;
-        const markAppOpened = () => {
-            if (document.visibilityState === 'hidden') appWasOpened = true;
-        };
-        const cleanup = () => {
-            document.removeEventListener('visibilitychange', markAppOpened);
-            window.removeEventListener('pagehide', markAppOpened);
-        };
-
-        document.addEventListener('visibilitychange', markAppOpened);
-        window.addEventListener('pagehide', markAppOpened, { once: true });
-        window.location.href = whatsappLinks.appUrl;
-
-        window.setTimeout(() => {
-            if (!appWasOpened && document.visibilityState === 'visible') {
-                window.location.href = whatsappLinks.fallbackUrl;
-            }
-            cleanup();
-        }, 1500);
+        window.location.href = whatsappLinks.universalUrl;
     });
 })();

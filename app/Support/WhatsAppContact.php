@@ -36,13 +36,13 @@ class WhatsAppContact
             $digits = '6283180758774';
         }
 
-        $whatsappUrl = 'https://web.whatsapp.com/send?phone='.$digits;
+        $whatsappUrl = 'https://wa.me/'.$digits;
         $customerMessage = self::customerMessage();
 
         return [
             'whatsappDisplay' => $display,
             'whatsappUrl' => $whatsappUrl,
-            'customerWhatsappUrl' => $whatsappUrl.'&text='.rawurlencode($customerMessage),
+            'customerWhatsappUrl' => $whatsappUrl.'?text='.rawurlencode($customerMessage),
             'customerWhatsappMessage' => $customerMessage,
         ];
     }
